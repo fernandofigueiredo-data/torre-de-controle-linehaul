@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: dim_hub
+    description: Hubs de last mile (destino das rotas).
+    columns:
+      - name: hub_id
+        tests: [unique, not_null]
+      - name: uf
+        tests:
+          - accepted_values: {arguments: {values: ['SP', 'MG']}}
+
+  - name: dim_rota
+    description: Rotas CD -> hub com rotograma (km) e TT oficial.
+    columns:
+      - name: rota_id
+        tests: [unique, not_null]
+      - name: hub_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_hub'), field: hub_id}}
+
+  - name: dim_transportadora
+    columns:
+      - name: transportadora_id
+        tests: [unique, not_null]
+
+  - name: dim_calendario
+    description: Um dia por linha, com feriado, data de campanha e índice de caminhões da BR-050 (ANTT).
+    columns:
+      - name: data
+        tests: [unique, not_null]
+
+  - name: fct_viagem
+    description: >
+      Uma linha por viagem. O atraso é decomposto em parcelas que somam o atraso:
+      saida_atraso_min + paradas + excesso_movimento_min + fila_min.
+      A chegada ao hub vem do GPS (o TMS só registra o início da descarga).
+    columns:
+      - name: viagem_id
+        tests: [unique, not_null]
+      - name: rota_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_rota'), field: rota_id}}
+      - name: transportadora_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_transportadora'), field: transportadora_id}}
+      - name: data_operacao
+        tests:
+          - relationships: {arguments: {to: ref('dim_calendario'), field: data}}
+      - name: onda
+        tests:
+          - accepted_values: {arguments: {values: ['A', 'B', 'C']}}
+      - name: no_prazo
+        description: GROSS da viagem. Início da descarga até o horário planejado, sem expurgo.
+        tests: [not_null]
+      - name: no_prazo_net
+        description: NET da viagem. No prazo, ou atraso menor que o tempo parado em acidente registrado.
+        tests: [not_null]
+      - name: chegada_hub_gps
+        tests:
+          - not_null:
+              config: {severity: warn}
+      - name: causa_provavel
+        description: Maior parcela do atraso. Primeira leitura; a análise de causa raiz é da semana 4.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['no_prazo', 'saida_atrasada', 'retencao_fiscal', 'incidente_via', 'desvio_rotograma',
+                         'parada_nao_prevista', 'fila_descarga', 'transito_ou_tt']
+
+  - name: fct_parada
+    description: Paradas de 10 min ou mais na via, detectadas na telemetria.
+    columns:
+      - name: parada_id
+        tests: [unique, not_null]
+      - name: viagem_id
+        tests:
+          - relationships: {arguments: {to: ref('fct_viagem'), field: viagem_id}}
+      - name: tipo_parada
+        tests:
+          - accepted_values: {arguments: {values: ['retencao_fiscal', 'incidente_via', 'fora_rota', 'nao_prevista']}}
+
+  - name: mart_gross_rota_dia
+    description: GROSS e NET por dia, rota e transportadora, com faixa (>=90 / 88-90 / <88).
+    tests:
+      - unique_combination:
+          arguments:
+            columns: ['data_operacao', 'rota_id', 'transportadora_id']
+    columns:
+      - name: faixa_gross
+        tests:
+          - accepted_values: {arguments: {values: ['ok (>=90%)', 'ofensora (88-90%)', 'critica (<88%)']}}

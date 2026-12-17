@@ -15,3 +15,8 @@ dados/brutos/*
 
 # Segredos
 .env
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/

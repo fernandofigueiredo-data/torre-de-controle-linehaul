@@ -26,7 +26,7 @@ def pings_da_viagem(v, linha: geo.Polilinha, paradas: pd.DataFrame, cfg_tel: dic
         ts += [t, t + p.duracao_min]
         fs += [f, f]
         if p.fora_rota_km > 0:
-            deslocamentos.append((t, t + p.duracao_min, rng.choice([-1, 1]) * p.fora_rota_km * 1000))
+            deslocamentos.append((t, t + p.duracao_min, rng.choice([-1, 1]) * p.fora_rota_km * 1000, f))
         t += p.duracao_min
     t += (1 - f) * mov
     ts += [t, t_fim]
@@ -35,9 +35,14 @@ def pings_da_viagem(v, linha: geo.Polilinha, paradas: pd.DataFrame, cfg_tel: dic
     tempos = np.arange(np.ceil(t_ini / passo) * passo, t_fim + 1e-9, passo)
     frac = np.interp(tempos, ts, fs)
     lat, lon = linha.ponto(frac)
-    for a, b, metros in deslocamentos:  # parada fora da rota: caminhão sai da via
+    for a, b, metros, f_parada in deslocamentos:  # parada fora da rota: caminhão sai da via, na perpendicular
+        (la0, la1), (lo0, lo1) = linha.ponto(np.clip([f_parada - 0.003, f_parada + 0.003], 0, 1))
+        coslat = np.cos(np.radians(la0))
+        dn, de = (la1 - la0) * GRAU_LAT_M, (lo1 - lo0) * GRAU_LAT_M * coslat
+        norma = np.hypot(dn, de) or 1.0
         dentro = (tempos >= a) & (tempos <= b)
-        lat = np.where(dentro, lat + metros / GRAU_LAT_M, lat)
+        lat = np.where(dentro, lat + metros * (-de / norma) / GRAU_LAT_M, lat)
+        lon = np.where(dentro, lon + metros * (dn / norma) / (GRAU_LAT_M * coslat), lon)
 
     ruido = cfg_tel["ruido_gps_m"] / GRAU_LAT_M
     lat = lat + rng.normal(0, ruido, len(lat))

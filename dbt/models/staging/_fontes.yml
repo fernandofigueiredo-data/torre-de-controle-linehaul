@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Dados como chegam do TMS, do rastreador e das fontes públicas. Carregados por `linehaul.carga`.
+    tables:
+      - name: viagem
+        description: Uma linha por viagem, como o TMS registra (planejado, saída, início e fim da descarga).
+      - name: telemetria
+        description: Pings de GPS dos caminhões a cada 5 minutos.
+      - name: hub
+      - name: rota
+      - name: rota_ponto
+        description: Vértices do rotograma (rota oficial) a cada ~250 m.
+      - name: posto_fiscal
+      - name: transportadora
+      - name: feriado
+      - name: acidente
+        description: Acidentes reais ARTESP/PRF 2025 a até 400 m das rotas.
+      - name: antt_indice
+      - name: chuva_rota_hora
+      - name: controle_carga
+        description: Dias já carregados, usado pela rotina diária.

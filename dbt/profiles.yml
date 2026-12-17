@@ -1,0 +1,15 @@
+# Lê a conexão de variáveis de ambiente, preenchidas por `python -m linehaul.dbt` a partir de DB_URL.
+linehaul:
+  target: padrao
+  outputs:
+    padrao:
+      type: postgres
+      host: "{{ env_var('PGHOST') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER') }}"
+      password: "{{ env_var('PGPASSWORD', '') }}"
+      dbname: "{{ env_var('PGDATABASE') }}"
+      sslmode: "{{ env_var('PGSSLMODE', 'prefer') }}"
+      schema: public
+      threads: 4
+      connect_timeout: 30

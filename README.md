@@ -54,6 +54,61 @@ Os sinais reais também entram: chuva forte aumenta o tempo de trânsito, o flux
 
 ![Mapa da malha](saidas/figuras/04_mapa_malha.png)
 
+## Semana 2: banco na nuvem e modelagem em dbt
+
+```
+parquet simulado ─► linehaul.carga ─► Neon (PostgreSQL)
+                                       raw ─► staging ─► mart ─► Power BI
+                                              (dbt: 22 modelos, 55 testes)
+GitHub Actions, todo dia 06:00: carga do próximo dia + dbt build
+```
+
+**Schemas no banco**
+
+| Schema | O que tem | Quem vê |
+|---|---|---|
+| `raw` | O que o TMS e o rastreador mandariam: `viagem`, `telemetria`, mais dimensões e dados públicos (`acidente`, `chuva_rota_hora`, `antt_indice`, `posto_fiscal`, `rota_ponto`) | carga |
+| `staging` | Limpeza de nomes e tipos; paradas detectadas e chegada pelo GPS | dbt |
+| `mart` | `fct_viagem`, `fct_parada`, `fct_telemetria`, `mart_gross_rota_dia`, `dim_*` | Power BI |
+| `gabarito` | As causas injetadas | só a conferência; o painel não lê |
+
+**O que o SQL descobre sozinho, só com TMS + GPS**
+
+- **Chegada ao hub:** primeiro ping dentro de 500 m do hub, interpolado com o ping anterior. Se o sinal caiu na chegada, a hora é projetada pela velocidade do último ping.
+- **Paradas na via:** sequências de pings que andaram menos de 150 m, com 10 min ou mais. Cada parada é classificada pelo lugar:
+  - perto do posto fiscal da divisa: retenção fiscal;
+  - perto de um acidente real registrado no mesmo trecho e horário: incidente na via;
+  - a mais de 500 m do rotograma: fora da rota;
+  - nenhum dos casos acima: parada não prevista.
+- **Atraso decomposto em parcelas que somam o atraso:** saída atrasada + paradas + (tempo em movimento − TT oficial) + fila no hub.
+- **NET:** a viagem conta como no prazo se o atraso for menor que o tempo parado em acidente registrado. É o expurgo.
+
+**Conferência contra o gabarito** (jan a out de 2025, 11.324 viagens)
+
+| Item | Resultado |
+|---|---|
+| GROSS calculado no dbt | 90,88%, igual ao gabarito |
+| Erro médio da chegada pelo GPS | 0,9 min |
+| Paradas de retenção fiscal / fora da rota / não prevista achadas | 177 de 178 / 197 de 198 / 113 de 113 |
+| Paradas em acidente achadas | 161 de 164 |
+| Erro médio da duração de cada parada | 1,7 a 2,4 min |
+| Causa provável igual à causa injetada | 96,8% dos 1.033 atrasos |
+
+### Rodar o banco
+
+1. Copie `.env.exemplo` para `.env` e cole a URL do Neon em `DB_URL`. Para o dbt, use o host direto, sem `-pooler`.
+2. Carga inicial (jan a set de 2025) e modelos:
+
+```bash
+uv run python -m linehaul.carga referencia
+uv run python -m linehaul.carga dias --ate 2025-09-30
+uv run python -m linehaul.rodar_dbt build
+```
+
+3. Rotina diária: `uv run python -m linehaul.carga proximo-dia` carrega o dia seguinte ao último já carregado. A carga é idempotente: apaga o dia e regrava. O GitHub Actions ([rotina-diaria.yml](.github/workflows/rotina-diaria.yml)) roda isso todo dia às 06:00 com o segredo `DB_URL`. Com a carga inicial até setembro, a rotina "vive" outubro a dezembro de 2025, incluindo Black Friday e 12.12.
+
+O `linehaul.rodar_dbt` lê a `DB_URL` e passa a conexão ao dbt por variáveis de ambiente; a senha não fica em nenhum arquivo do repositório.
+
 ## Como rodar
 
 Requer [uv](https://docs.astral.sh/uv/) e Python 3.12.
@@ -81,6 +136,10 @@ src/linehaul/coleta.py     download e tratamento das fontes públicas
 src/linehaul/simulacao.py  gerador de viagens, fila de doca e gabarito
 src/linehaul/telemetria.py pings de GPS ao longo da rota
 src/linehaul/figuras.py    gráficos de calibração
+src/linehaul/carga.py      carga no PostgreSQL (raw e gabarito)
+src/linehaul/rodar_dbt.py  roda o dbt com a conexão do .env
+dbt/                       modelos staging e mart, testes e macros (haversine em SQL puro)
+.github/workflows/         rotina diária
 dados/brutos/              arquivos baixados (fora do git; MANIFESTO.json tem URL, licença e sha256)
 saidas/referencia/         dados reais tratados
 saidas/simulado/           viagens.parquet (visão do TMS), telemetria.parquet, gabarito
@@ -98,9 +157,8 @@ As URLs exatas, datas de download e hashes estão em `dados/brutos/MANIFESTO.jso
 
 ## Próximas semanas
 
-2. Carga no Neon (PostgreSQL) e modelagem em dbt: staging, viagens com paradas detectadas na telemetria, `mart_gross_rota_dia`.
-3. Análise de causa raiz e conferência contra o gabarito; proposta de novo TT por rota.
-4. Painel em Power BI (GROSS, NET, ofensores, plano de ação).
-5. Rotina diária no GitHub Actions e plano de ação em Google Sheets.
+3. Painel em Power BI: visão da malha, ofensores 90/88, detalhe de rota, scorecard de 3PL, alerta de veículo parado.
+4. Três deep dives (fila de descarga, TT curto, retenção fiscal em MG) e recalibração do TT por rota.
+5. Planos de ação em Google Sheets carregados pelo Actions, medição antes/depois e book semanal.
 
 **Aviso:** projeto de portfólio, sem vínculo com a Shopee. Transportadoras, placas e viagens são fictícias.

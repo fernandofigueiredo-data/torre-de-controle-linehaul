@@ -1,0 +1,45 @@
+name: Rotina diária
+
+# Todo dia: carrega o próximo dia simulado no Neon e roda o dbt (modelos + testes).
+# Se um teste falhar, o job falha e o GitHub avisa por e-mail.
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 06:00 em Brasília
+  workflow_dispatch:
+    inputs:
+      recarregar_referencia:
+        description: "Recarregar dimensões e dados públicos (raw.hub, raw.acidente...)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: rotina-diaria
+  cancel-in-progress: false
+
+jobs:
+  carga-e-dbt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Dimensões e dados públicos
+        if: ${{ inputs.recarregar_referencia }}
+        run: uv run python -m linehaul.carga referencia
+      - name: Carga do próximo dia
+        run: uv run python -m linehaul.carga proximo-dia
+      - name: dbt build (modelos + testes)
+        run: uv run python -m linehaul.rodar_dbt build
+      - name: Guarda o log do dbt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-log
+          path: dbt/logs/
+          retention-days: 7

@@ -1,0 +1,6 @@
+version: 2
+seeds:
+  - name: datas_campanha
+    description: Datas promocionais de 2025 (datas duplas e Black Friday). Hipótese de calendário, igual ao simulador.
+    config:
+      column_types: {data: date, nome: text}

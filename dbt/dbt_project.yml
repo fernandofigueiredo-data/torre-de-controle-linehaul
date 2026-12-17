@@ -1,0 +1,32 @@
+name: linehaul
+version: "1.0.0"
+profile: linehaul
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  raio_hub_m: 500          # dentro deste raio o caminhão está no hub (portaria/pátio)
+  raio_acidente_m: 600     # 400 m do acidente + ruído de GPS
+  raio_posto_fiscal_m: 2000
+  dist_fora_rota_m: 500    # parada a mais de 500 m do rotograma = fora da rota
+  parada_min_minutos: 10   # paradas menores são ignoradas (semáforo, pedágio)
+  velocidade_parado_kmh: 5
+  tolerancia_saida_min: 10 # saída até 10 min após o planejado conta como no horário
+
+models:
+  linehaul:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: staging
+      +materialized: table
+    marts:
+      +schema: mart
+      +materialized: table
+seeds:
+  linehaul:
+    +schema: staging
