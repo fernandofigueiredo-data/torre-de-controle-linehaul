@@ -1,0 +1,35 @@
+{
+  "antt_trafego_2025": {
+    "url": "https://dados.antt.gov.br/dataset/5bf70ec3-b24e-4f73-99a0-78b200f5e915/resource/9c0e9658-8b8c-4f63-8045-a07dbbde2f1e/download/volume-trafego-praca-pedagio-2025_diario.csv",
+    "arquivo": "antt/volume-trafego-praca-pedagio-2025_diario.csv",
+    "licenca": "CC-BY (Portal de Dados Abertos da ANTT)",
+    "baixado_em": "2026-12-17",
+    "bytes": 302130451,
+    "sha256": "dac32bc89f96a149babf4aac94d4b6efbdeae5a981f75022d315551a7a1eb1c8",
+    "nota": "1ª tentativa veio truncada (resposta chunked sem tamanho); rebaixado com curl --retry e conferido até 31/12/2025"
+  },
+  "prf_acidentes_2025": {
+    "url": "https://drive.usercontent.google.com/download?id=1-G3MdmHBt6CprDwcW99xxC4BZ2DU5ryR&export=download&confirm=t",
+    "arquivo": "prf/datatran2025.zip",
+    "licenca": "Dados abertos da PRF (gov.br/prf)",
+    "baixado_em": "2026-12-17",
+    "bytes": 3727148,
+    "sha256": "52c8a631ac9d428bf845e2fa996b8c61f66b219f7014a61d292f9d95d186bb0f"
+  },
+  "artesp_acidentes_2025": {
+    "url": "https://dadosabertos.artesp.sp.gov.br/dataset/5e3af2a0-3b6a-4ee6-8556-b59b5d813ffc/resource/c9db7f71-2a17-4aac-a3d0-49883e61f776/download/acidentes_2025.csv",
+    "arquivo": "artesp/acidentes_2025.csv",
+    "licenca": "Domínio público (Portal de Dados Abertos da ARTESP)",
+    "baixado_em": "2026-12-17",
+    "bytes": 28295113,
+    "sha256": "52ba9aa4bcc4c95956206480d916ca1a85c3a8e2fbcc5dd160a655a3e6386001"
+  },
+  "inmet_2025": {
+    "url": "https://portal.inmet.gov.br/uploads/dadoshistoricos/2025.zip",
+    "arquivo": "inmet/2025.zip",
+    "licenca": "Dados históricos do INMET",
+    "baixado_em": "2026-12-17",
+    "bytes": 90898634,
+    "sha256": "14988d0b736ba969b48881589f602f3a6d7e97b95bd1de934456851fdac2cb89"
+  }
+}

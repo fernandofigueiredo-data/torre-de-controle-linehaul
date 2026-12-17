@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Dados brutos baixados (refazer com: uv run python -m linehaul.coleta baixar)
+dados/brutos/*
+!dados/brutos/MANIFESTO.json
+
+# Segredos
+.env

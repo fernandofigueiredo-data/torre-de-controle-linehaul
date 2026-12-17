@@ -1,0 +1,129 @@
+# Malha simulada: CD no interior de SP abastecendo hubs de last mile.
+# Coordenadas são pontos genéricos de cada cidade (o OSRM encaixa na via mais próxima).
+# Não são endereços de nenhuma empresa.
+
+periodo:
+  inicio: "2025-01-01"
+  fim: "2025-12-31"
+semente: 42
+
+cd:
+  id: CD-CRV
+  nome: CD Cravinhos
+  lat: -21.3300
+  lon: -47.7450
+
+# fator que converte o tempo de carro do OSRM em tempo de caminhão
+fator_caminhao: 1.30
+# TT oficial = tempo base de caminhão x folga + margem fixa, arredondado para cima em 15 min
+tt_folga: 1.12
+tt_margem_min: 16
+
+# ondas de saída do CD; viagens da mesma onda saem escalonadas
+ondas:
+  A: "01:30"
+  B: "12:00"
+  C: "19:00"
+escalonamento_min: 30
+
+hubs:
+  - {id: LM-RPN, nome: Ribeirão Preto Norte, uf: SP, lat: -21.1400, lon: -47.8100, docas: 3, transportadoras: {LH-A: 0.67, LH-B: 0.33}, viagens_por_onda: {A: 3, B: 2, C: 2}}
+  - {id: LM-RPS, nome: Ribeirão Preto Sul,   uf: SP, lat: -21.2150, lon: -47.8000, docas: 1, transportadoras: {LH-A: 0.5, LH-D: 0.5},   viagens_por_onda: {A: 2, B: 2, C: 1}}
+  - {id: LM-SRT, nome: Sertãozinho,          uf: SP, lat: -21.1370, lon: -47.9900, docas: 2, transportadoras: {LH-B: 1.0}, viagens_por_onda: {A: 1, B: 1}}
+  - {id: LM-JRD, nome: Jardinópolis,         uf: SP, lat: -21.0180, lon: -47.7640, docas: 1, transportadoras: {LH-B: 1.0}, viagens_por_onda: {A: 1}}
+  - {id: LM-BAT, nome: Batatais,             uf: SP, lat: -20.8910, lon: -47.5850, docas: 1, transportadoras: {LH-C: 1.0}, viagens_por_onda: {A: 1, B: 1}}
+  - {id: LM-FRA, nome: Franca,               uf: SP, lat: -20.5390, lon: -47.4010, docas: 2, transportadoras: {LH-C: 1.0}, viagens_por_onda: {A: 2, B: 1, C: 1}}
+  - {id: LM-JAB, nome: Jaboticabal,          uf: SP, lat: -21.2550, lon: -48.3220, docas: 1, transportadoras: {LH-D: 1.0}, viagens_por_onda: {A: 1, B: 1}}
+  - {id: LM-ARQ, nome: Araraquara,           uf: SP, lat: -21.7940, lon: -48.1760, docas: 2, transportadoras: {LH-A: 1.0}, viagens_por_onda: {A: 2, B: 1, C: 1}}
+  - {id: LM-SCA, nome: São Carlos,           uf: SP, lat: -22.0170, lon: -47.8910, docas: 2, transportadoras: {LH-D: 1.0}, viagens_por_onda: {A: 2, B: 1, C: 1}}
+  - {id: LM-BEB, nome: Bebedouro,            uf: SP, lat: -20.9490, lon: -48.4790, docas: 1, transportadoras: {LH-C: 1.0}, viagens_por_onda: {A: 1, B: 1}}
+  - {id: LM-BRT, nome: Barretos,             uf: SP, lat: -20.5570, lon: -48.5680, docas: 1, transportadoras: {LH-C: 1.0}, viagens_por_onda: {A: 1, B: 1}}
+  - {id: LM-MOC, nome: Mococa,               uf: SP, lat: -21.4680, lon: -47.0040, docas: 1, transportadoras: {LH-B: 1.0}, viagens_por_onda: {A: 1}}
+  - {id: LM-UBA, nome: Uberaba,              uf: MG, lat: -19.7480, lon: -47.9320, docas: 2, transportadoras: {LH-E: 1.0}, viagens_por_onda: {A: 1, C: 1}}
+  - {id: LM-UDI, nome: Uberlândia,           uf: MG, lat: -18.9180, lon: -48.2770, docas: 2, transportadoras: {LH-E: 1.0}, viagens_por_onda: {A: 1, C: 1}}
+
+# Transportadoras fictícias. O "perfil" é o defeito injetado de cada uma.
+transportadoras:
+  - {id: LH-A, nome: Rota Norte Log,      perfil: referencia}
+  - {id: LH-B, nome: Expresso Planalto,   perfil: saida_atrasada}
+  - {id: LH-C, nome: TransCerrado,        perfil: desvio_rotograma}
+  - {id: LH-D, nome: Via Paulista Cargas, perfil: frota_antiga}
+  - {id: LH-E, nome: Mineira Express,     perfil: interestadual}
+
+# Falhas injetadas. Este bloco é o gabarito do projeto: o painel e as análises não o leem.
+falhas:
+  saida_atrasada:
+    media_min_padrao: 4          # atraso típico de saída (exponencial)
+    media_min_perfil: 6          # transportadora com perfil saida_atrasada
+    prob_grave_perfil: 0.05      # chance de atraso grave (motorista/veículo não chegou)
+    grave_min: [30, 90]
+  tt_mal_calibrado:
+    rotas: [LM-FRA, LM-ARQ]
+    folga: 1.00                  # TT oficial feito sem a folga padrão (só tempo base + margem)
+    margem_min: 20
+  desvio_rotograma:
+    prob_perfil: 0.08            # usa a rota alternativa do OSRM e/ou para fora da rota
+    parada_min: [10, 35]
+  quebra:
+    prob_padrao: 0.004
+    prob_perfil: 0.025           # perfil frota_antiga
+    duracao_min: [45, 240]
+  retencao_fiscal:
+    ufs: [MG]
+    prob: 0.15
+    duracao_media_min: 45
+    divisa_lat: -20.08           # latitude aproximada da divisa SP-MG no Rio Grande
+  incidente_via:
+    raio_m: 400                  # acidente real (ARTESP/PRF) a até 400 m da rota
+    bloqueio_min: {fatal: [90, 240], feridos: [25, 90], ilesos: [0, 20]}
+  fila_descarga:
+    descarga_media_min: 32
+    descarga_dp_min: 6
+    # hub com 1 doca e equipe enxuta: descarga mais lenta
+    descarga_media_por_hub: {LM-RPS: 46}
+  campanha:
+    # datas duplas (hipótese de calendário promocional) e Black Friday 2025
+    datas: ["2025-01-01", "2025-02-02", "2025-03-03", "2025-04-04", "2025-05-05", "2025-06-06",
+            "2025-07-07", "2025-08-08", "2025-09-09", "2025-10-10", "2025-11-11", "2025-11-28", "2025-12-12"]
+    dias_efeito: [1, 2, 3]
+    viagens_extra_prob: 0.5      # chance de uma viagem extra por hub-onda nos dias de efeito
+    atraso_saida_extra_min: 5
+
+# Fator de trânsito por hora do dia: HIPÓTESE (não há dado aberto horário na região).
+transito_hora:
+  "0": 0.97
+  "1": 0.96
+  "2": 0.96
+  "3": 0.96
+  "4": 0.98
+  "5": 1.02
+  "6": 1.07
+  "7": 1.12
+  "8": 1.10
+  "9": 1.05
+  "10": 1.03
+  "11": 1.04
+  "12": 1.05
+  "13": 1.04
+  "14": 1.03
+  "15": 1.04
+  "16": 1.07
+  "17": 1.12
+  "18": 1.13
+  "19": 1.08
+  "20": 1.03
+  "21": 1.00
+  "22": 0.99
+  "23": 0.98
+# sensibilidade do tempo ao índice diário de veículos comerciais da ANTT (1 = dia médio)
+sensibilidade_antt: 0.15
+chuva:
+  leve_mm: 0.5
+  leve_fator: 1.05
+  forte_mm: 5.0
+  forte_fator: 1.15
+ruido_transito_dp: 0.06
+telemetria:
+  intervalo_min: 5
+  prob_ping_perdido: 0.02
+  ruido_gps_m: 12
