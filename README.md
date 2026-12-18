@@ -72,6 +72,14 @@ Essa taxa mede o método **neste ambiente simulado**. Numa operação real, com 
 
 ---
 
+### 🧹 Limpeza de dados em pandas
+**Ferramentas:** Python, pandas, Jupyter  
+**Dados:** 44.059 acidentes reais nas rodovias de São Paulo em 2025 (ARTESP)  
+**Resultado principal:** vazios escondidos, 26 registros repetidos e 418 causas sem significado encontrados e tratados, com cada decisão explicada  
+📁 [Ver notebook](projetos/python/notebooks/limpeza_acidentes.ipynb)
+
+---
+
 ### 🗄️ Modelo de dados em SQL
 **Ferramentas:** PostgreSQL (Neon), dbt, GitHub Actions  
 **Dados:** 22 modelos e 32 testes, do dado bruto às tabelas do painel  
@@ -137,7 +145,7 @@ torre-de-controle-linehaul/
 ├── config/malha.yaml             ← rotas, prazos e defeitos injetados
 │
 ├── projetos/
-│   ├── python/                   ← coleta, simulador e carga (README próprio)
+│   ├── python/                   ← coleta, simulador, carga e notebook de limpeza (README próprio)
 │   ├── sql/                      ← projeto dbt e consultas de análise (README próprio)
 │   └── powerbi/                  ← painel, medidas, tema e conferência (README próprio)
 │

@@ -19,6 +19,17 @@ Gera um ano de viagens de caminhão entre Cravinhos/SP e 14 hubs, sobre estradas
 
 ![Mapa da malha](../../saidas/figuras/04_mapa_malha.png)
 
+## Limpeza de dados em pandas
+
+O notebook [`limpeza_acidentes.ipynb`](notebooks/limpeza_acidentes.ipynb) limpa a base real de acidentes da ARTESP com pandas básico: 44.059 linhas, 53 colunas. Ele mostra cada problema, a decisão e o motivo.
+
+- Vazios escritos como `NÃO INFORMADO`, que o pandas não reconhecia
+- 26 registros repetidos, que só aparecem ao comparar dia, hora, concessionária e número
+- 418 causas que eram só um número, sem explicação no arquivo
+- Textos com duas grafias, data em formato de texto e uma posição no meio do oceano
+
+É um estudo à parte: o simulador usa a própria rotina de tratamento, em `coleta.py`. Os registros repetidos ficam entre a capital e o litoral, fora da região das rotas, e não afetam os resultados do projeto.
+
 ## Causas injetadas
 
 | Causa | Quem é afetado | O que a análise deveria encontrar |
@@ -37,6 +48,7 @@ Chuva forte, fluxo de caminhões e datas de campanha (de 1.1 a 12.12 e Black Fri
 
 | Arquivo | Descrição |
 |---|---|
+| `notebooks/limpeza_acidentes.ipynb` | limpeza da base de acidentes em pandas básico |
 | `src/linehaul/malha.py` | rotas reais no OSRM, principal e alternativa |
 | `src/linehaul/coleta.py` | download e tratamento das fontes públicas |
 | `src/linehaul/simulacao.py` | viagens, fila de doca e gabarito |
@@ -70,6 +82,12 @@ uv run python -m linehaul.simulacao
 
 ```bash
 uv run pytest -q
+```
+
+Para abrir o notebook de limpeza (precisa do arquivo da ARTESP, que vem no `baixar`):
+
+```bash
+uv run --with jupyterlab jupyter lab projetos/python/notebooks/limpeza_acidentes.ipynb
 ```
 
 O download tem cerca de 400 MB. Para não depender do servidor público do OSRM, aponte `OSRM_URL` para um OSRM local.

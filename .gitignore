@@ -13,6 +13,9 @@ wheels/
 dados/brutos/*
 !dados/brutos/MANIFESTO.json
 
+# Saída do notebook de limpeza (refazer rodando o notebook)
+saidas/acidentes_sp_2025_limpo.csv
+
 # Segredos
 .env
 .env.*
