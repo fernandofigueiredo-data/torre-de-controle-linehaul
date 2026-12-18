@@ -1,7 +1,7 @@
 [project]
 name = "linehaul"
 version = "0.1.0"
-description = "Add your description here"
+description = "Gêmeo digital de uma malha de linehaul: simulação, dbt no PostgreSQL e painel em Power BI"
 readme = "README.md"
 authors = [
     { name = "Fernando Figueiredo", email = "fernandofigueiredo123@gmail.com" }
@@ -24,6 +24,12 @@ dependencies = [
 [build-system]
 requires = ["uv_build>=0.12.20,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "projetos/python/src"
+
+[tool.pytest.ini_options]
+testpaths = ["projetos/python/tests"]
 
 [dependency-groups]
 dev = [

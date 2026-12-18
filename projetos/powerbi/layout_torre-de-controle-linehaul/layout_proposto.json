@@ -1,0 +1,1468 @@
+{
+  "arquivo": "torre-de-controle-linehaul.pbix",
+  "formato": "legado",
+  "pages": [
+    {
+      "name": "1. Visão da malha",
+      "internal_name": "ReportSection1",
+      "type": "normal",
+      "hidden": false,
+      "width": 1280,
+      "height": 720,
+      "visuals": [
+        {
+          "id": "t1",
+          "type": "textbox",
+          "x": 24,
+          "y": 24,
+          "width": 608,
+          "height": 64,
+          "z": 0,
+          "role": "identidade",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 16,
+            "width": 600,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_mes_1",
+          "type": "slicer",
+          "x": 648,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 1000,
+          "fields": [
+            "dCalendario.Mês"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dCalendario.Mês",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_3pl_1",
+          "type": "slicer",
+          "x": 856,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 2000,
+          "fields": [
+            "dTransportadora.Transportadora"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dTransportadora.Transportadora",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_onda_1",
+          "type": "slicer",
+          "x": 1064,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 3000,
+          "fields": [
+            "fViagem.Onda"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "fViagem.Onda",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "c_1_0",
+          "type": "card",
+          "x": 24,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 4000,
+          "fields": [
+            "fViagem.GROSS"
+          ],
+          "role": "kpi",
+          "principal": true,
+          "de": {
+            "x": 24,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_1_1",
+          "type": "card",
+          "x": 232,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 5000,
+          "fields": [
+            "fViagem.NET"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 232,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_1_2",
+          "type": "card",
+          "x": 440,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 6000,
+          "fields": [
+            "fViagem.GROSS 30 dias"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 440,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_1_3",
+          "type": "card",
+          "x": 648,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 7000,
+          "fields": [
+            "fViagem.Viagens"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_1_4",
+          "type": "card",
+          "x": 856,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 8000,
+          "fields": [
+            "fViagem.Pontualidade de saída"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_1_5",
+          "type": "card",
+          "x": 1064,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 9000,
+          "fields": [
+            "fViagem.Atraso médio (min)"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "gross_semana",
+          "type": "lineChart",
+          "x": 24,
+          "y": 200,
+          "width": 712,
+          "height": 208,
+          "z": 10000,
+          "title": "GROSS por semana completa",
+          "fields": [
+            "dCalendario.Semana",
+            "fViagem.GROSS semanal",
+            "fViagem.Meta GROSS"
+          ],
+          "role": "tendencia",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 208,
+            "width": 744,
+            "height": 208
+          }
+        },
+        {
+          "id": "causas",
+          "type": "clusteredBarChart",
+          "x": 24,
+          "y": 424,
+          "width": 712,
+          "height": 192,
+          "z": 11000,
+          "title": "Viagens atrasadas por causa provável",
+          "fields": [
+            "fViagem.Causa provável",
+            "fViagem.Atrasos"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 432,
+            "width": 744,
+            "height": 192
+          }
+        },
+        {
+          "id": "gross_rota",
+          "type": "clusteredBarChart",
+          "x": 752,
+          "y": 200,
+          "width": 504,
+          "height": 416,
+          "z": 12000,
+          "title": "GROSS por rota: laranja abaixo de 88%, amarelo de 88% a 90%",
+          "fields": [
+            "dRota.Rota",
+            "fViagem.GROSS"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 784,
+            "y": 208,
+            "width": 472,
+            "height": 416
+          }
+        },
+        {
+          "id": "l1",
+          "type": "multiRowCard",
+          "x": 24,
+          "y": 632,
+          "width": 1232,
+          "height": 64,
+          "z": 13000,
+          "fields": [
+            "fViagem.Leitura da malha"
+          ],
+          "role": "nota",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 640,
+            "width": 1232,
+            "height": 64
+          }
+        }
+      ],
+      "grid": {
+        "base": 8,
+        "margem": 24,
+        "margem_esquerda": 24,
+        "margem_direita": 24,
+        "calha": 16,
+        "colunas": 12,
+        "largura_coluna": 88
+      }
+    },
+    {
+      "name": "2. Ofensores 90-88",
+      "internal_name": "ReportSection2",
+      "type": "normal",
+      "hidden": false,
+      "width": 1280,
+      "height": 720,
+      "visuals": [
+        {
+          "id": "t2",
+          "type": "textbox",
+          "x": 24,
+          "y": 24,
+          "width": 608,
+          "height": 64,
+          "z": 0,
+          "role": "identidade",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 16,
+            "width": 600,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_mes_2",
+          "type": "slicer",
+          "x": 648,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 1000,
+          "fields": [
+            "dCalendario.Mês"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dCalendario.Mês",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_3pl_2",
+          "type": "slicer",
+          "x": 856,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 2000,
+          "fields": [
+            "dTransportadora.Transportadora"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dTransportadora.Transportadora",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_onda_2",
+          "type": "slicer",
+          "x": 1064,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 3000,
+          "fields": [
+            "fViagem.Onda"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "fViagem.Onda",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "c_2_0",
+          "type": "card",
+          "x": 24,
+          "y": 104,
+          "width": 296,
+          "height": 80,
+          "z": 4000,
+          "fields": [
+            "fViagem.Rotas críticas"
+          ],
+          "role": "kpi",
+          "principal": true,
+          "de": {
+            "x": 24,
+            "y": 104,
+            "width": 296,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_2_1",
+          "type": "card",
+          "x": 336,
+          "y": 104,
+          "width": 296,
+          "height": 80,
+          "z": 5000,
+          "fields": [
+            "fViagem.Rotas ofensoras"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 336,
+            "y": 104,
+            "width": 296,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_2_2",
+          "type": "card",
+          "x": 648,
+          "y": 104,
+          "width": 296,
+          "height": 80,
+          "z": 6000,
+          "fields": [
+            "fViagem.Atrasos"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 104,
+            "width": 296,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_2_3",
+          "type": "card",
+          "x": 960,
+          "y": 104,
+          "width": 296,
+          "height": 80,
+          "z": 7000,
+          "fields": [
+            "fViagem.Atrasos além da meta"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 960,
+            "y": 104,
+            "width": 296,
+            "height": 88
+          }
+        },
+        {
+          "id": "rotas",
+          "type": "tableEx",
+          "x": 24,
+          "y": 200,
+          "width": 816,
+          "height": 416,
+          "z": 8000,
+          "title": "Rotas, da pior para a melhor",
+          "fields": [
+            "dRota.Rota",
+            "fViagem.Viagens",
+            "fViagem.GROSS",
+            "fViagem.Faixa",
+            "fViagem.NET",
+            "fViagem.GROSS 30 dias",
+            "fViagem.Variação 30 dias (p.p.)",
+            "fViagem.Atrasos além da meta",
+            "fViagem.Causa principal"
+          ],
+          "role": "detalhe",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 208,
+            "width": 808,
+            "height": 416
+          }
+        },
+        {
+          "id": "alem_meta",
+          "type": "clusteredBarChart",
+          "x": 856,
+          "y": 200,
+          "width": 400,
+          "height": 200,
+          "z": 9000,
+          "title": "Atrasos além da meta por rota",
+          "fields": [
+            "dRota.Rota",
+            "fViagem.Atrasos além da meta"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 848,
+            "y": 208,
+            "width": 408,
+            "height": 200
+          }
+        },
+        {
+          "id": "causas_2",
+          "type": "clusteredBarChart",
+          "x": 856,
+          "y": 416,
+          "width": 400,
+          "height": 200,
+          "z": 10000,
+          "title": "Causa provável (clique numa rota)",
+          "fields": [
+            "fViagem.Causa provável",
+            "fViagem.Atrasos"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 848,
+            "y": 424,
+            "width": 408,
+            "height": 200
+          }
+        },
+        {
+          "id": "l2",
+          "type": "multiRowCard",
+          "x": 24,
+          "y": 632,
+          "width": 1232,
+          "height": 64,
+          "z": 11000,
+          "fields": [
+            "fViagem.Leitura dos ofensores"
+          ],
+          "role": "nota",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 640,
+            "width": 1232,
+            "height": 64
+          }
+        }
+      ],
+      "grid": {
+        "base": 8,
+        "margem": 24,
+        "margem_esquerda": 24,
+        "margem_direita": 24,
+        "calha": 16,
+        "colunas": 12,
+        "largura_coluna": 88
+      }
+    },
+    {
+      "name": "3. Detalhe da rota",
+      "internal_name": "ReportSection3",
+      "type": "normal",
+      "hidden": false,
+      "width": 1280,
+      "height": 720,
+      "visuals": [
+        {
+          "id": "t3",
+          "type": "textbox",
+          "x": 24,
+          "y": 24,
+          "width": 608,
+          "height": 64,
+          "z": 0,
+          "role": "identidade",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 16,
+            "width": 600,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_rota_3",
+          "type": "slicer",
+          "x": 648,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 1000,
+          "fields": [
+            "dRota.Rota"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dRota.Rota",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_mes_3",
+          "type": "slicer",
+          "x": 856,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 2000,
+          "fields": [
+            "dCalendario.Mês"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dCalendario.Mês",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_onda_3",
+          "type": "slicer",
+          "x": 1064,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 3000,
+          "fields": [
+            "fViagem.Onda"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "fViagem.Onda",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "c_3_0",
+          "type": "card",
+          "x": 24,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 4000,
+          "fields": [
+            "fViagem.GROSS"
+          ],
+          "role": "kpi",
+          "principal": true,
+          "de": {
+            "x": 24,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_3_1",
+          "type": "card",
+          "x": 232,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 5000,
+          "fields": [
+            "fViagem.Faixa"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 232,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_3_2",
+          "type": "card",
+          "x": 440,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 6000,
+          "fields": [
+            "fViagem.TT oficial (min)"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 440,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_3_3",
+          "type": "card",
+          "x": 648,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 7000,
+          "fields": [
+            "fViagem.Trânsito mediano (min)"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_3_4",
+          "type": "card",
+          "x": 856,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 8000,
+          "fields": [
+            "fViagem.Viagens acima do TT"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_3_5",
+          "type": "card",
+          "x": 1064,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 9000,
+          "fields": [
+            "fViagem.Fila mediana (min)"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "parcelas",
+          "type": "waterfallChart",
+          "x": 24,
+          "y": 200,
+          "width": 608,
+          "height": 208,
+          "z": 10000,
+          "title": "De onde vem o atraso médio das viagens atrasadas (min)",
+          "fields": [
+            "dParcela.Parcela",
+            "fViagem.Parcela do atraso (min)"
+          ],
+          "role": "secundario",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 208,
+            "width": 608,
+            "height": 208
+          }
+        },
+        {
+          "id": "tt_mes",
+          "type": "lineChart",
+          "x": 648,
+          "y": 200,
+          "width": 608,
+          "height": 208,
+          "z": 11000,
+          "title": "Tempo de trânsito por mês contra o TT oficial",
+          "fields": [
+            "dCalendario.Mês",
+            "fViagem.Trânsito mediano (min)",
+            "fViagem.Trânsito das 10% mais lentas (min)",
+            "fViagem.TT oficial (min)"
+          ],
+          "role": "tendencia",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 208,
+            "width": 608,
+            "height": 208
+          }
+        },
+        {
+          "id": "piores",
+          "type": "tableEx",
+          "x": 24,
+          "y": 424,
+          "width": 816,
+          "height": 192,
+          "z": 12000,
+          "title": "Viagens atrasadas, da pior para a melhor",
+          "fields": [
+            "fViagem.Viagem",
+            "fViagem.Data",
+            "fViagem.Onda",
+            "fViagem.Placa",
+            "dTransportadora.Transportadora",
+            "fViagem.Causa provável",
+            "fViagem.Atraso da viagem (min)"
+          ],
+          "role": "detalhe",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 432,
+            "width": 808,
+            "height": 192
+          }
+        },
+        {
+          "id": "causas_3",
+          "type": "clusteredBarChart",
+          "x": 856,
+          "y": 424,
+          "width": 400,
+          "height": 192,
+          "z": 13000,
+          "title": "Viagens atrasadas por causa provável",
+          "fields": [
+            "fViagem.Causa provável",
+            "fViagem.Atrasos"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 848,
+            "y": 432,
+            "width": 408,
+            "height": 192
+          }
+        },
+        {
+          "id": "l3",
+          "type": "multiRowCard",
+          "x": 24,
+          "y": 632,
+          "width": 1232,
+          "height": 64,
+          "z": 14000,
+          "fields": [
+            "fViagem.Leitura da rota"
+          ],
+          "role": "nota",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 640,
+            "width": 1232,
+            "height": 64
+          }
+        }
+      ],
+      "grid": {
+        "base": 8,
+        "margem": 24,
+        "margem_esquerda": 24,
+        "margem_direita": 24,
+        "calha": 16,
+        "colunas": 12,
+        "largura_coluna": 88
+      }
+    },
+    {
+      "name": "4. Scorecard 3PL",
+      "internal_name": "ReportSection4",
+      "type": "normal",
+      "hidden": false,
+      "width": 1280,
+      "height": 720,
+      "visuals": [
+        {
+          "id": "t4",
+          "type": "textbox",
+          "x": 24,
+          "y": 24,
+          "width": 608,
+          "height": 64,
+          "z": 0,
+          "role": "identidade",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 16,
+            "width": 600,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_mes_4",
+          "type": "slicer",
+          "x": 648,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 1000,
+          "fields": [
+            "dCalendario.Mês"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dCalendario.Mês",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_rota_4",
+          "type": "slicer",
+          "x": 856,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 2000,
+          "fields": [
+            "dRota.Rota"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dRota.Rota",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_onda_4",
+          "type": "slicer",
+          "x": 1064,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 3000,
+          "fields": [
+            "fViagem.Onda"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "fViagem.Onda",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "scorecard",
+          "type": "tableEx",
+          "x": 24,
+          "y": 104,
+          "width": 1232,
+          "height": 200,
+          "z": 4000,
+          "title": "Scorecard por transportadora",
+          "fields": [
+            "dTransportadora.Transportadora",
+            "fViagem.Viagens",
+            "fViagem.GROSS",
+            "fViagem.Faixa",
+            "fViagem.NET",
+            "fViagem.Pontualidade de saída",
+            "fViagem.Viagens com desvio",
+            "fParada.Paradas não previstas",
+            "fParada.Paradas não previstas por mil viagens",
+            "fViagem.Causa principal"
+          ],
+          "role": "detalhe",
+          "principal": true,
+          "de": {
+            "x": 24,
+            "y": 104,
+            "width": 1232,
+            "height": 200
+          }
+        },
+        {
+          "id": "saida_3pl",
+          "type": "clusteredBarChart",
+          "x": 24,
+          "y": 320,
+          "width": 296,
+          "height": 296,
+          "z": 5000,
+          "title": "Pontualidade de saída",
+          "fields": [
+            "dTransportadora.Transportadora",
+            "fViagem.Pontualidade de saída"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 320,
+            "width": 296,
+            "height": 304
+          }
+        },
+        {
+          "id": "desvio_3pl",
+          "type": "clusteredBarChart",
+          "x": 336,
+          "y": 320,
+          "width": 296,
+          "height": 296,
+          "z": 6000,
+          "title": "Viagens com parada fora da rota",
+          "fields": [
+            "dTransportadora.Transportadora",
+            "fViagem.Viagens com desvio"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 336,
+            "y": 320,
+            "width": 296,
+            "height": 304
+          }
+        },
+        {
+          "id": "quebra_3pl",
+          "type": "clusteredBarChart",
+          "x": 648,
+          "y": 320,
+          "width": 296,
+          "height": 296,
+          "z": 7000,
+          "title": "Paradas não previstas por mil viagens",
+          "fields": [
+            "dTransportadora.Transportadora",
+            "fParada.Paradas não previstas por mil viagens"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 320,
+            "width": 296,
+            "height": 304
+          }
+        },
+        {
+          "id": "placas",
+          "type": "tableEx",
+          "x": 960,
+          "y": 320,
+          "width": 296,
+          "height": 296,
+          "z": 8000,
+          "title": "Placas com mais paradas não previstas",
+          "fields": [
+            "fViagem.Placa",
+            "fParada.Paradas não previstas",
+            "fParada.Horas paradas"
+          ],
+          "role": "detalhe",
+          "principal": false,
+          "de": {
+            "x": 960,
+            "y": 320,
+            "width": 296,
+            "height": 304
+          }
+        },
+        {
+          "id": "l4",
+          "type": "multiRowCard",
+          "x": 24,
+          "y": 632,
+          "width": 1232,
+          "height": 64,
+          "z": 9000,
+          "fields": [
+            "fViagem.Leitura das transportadoras"
+          ],
+          "role": "nota",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 640,
+            "width": 1232,
+            "height": 64
+          }
+        }
+      ],
+      "grid": {
+        "base": 8,
+        "margem": 24,
+        "margem_esquerda": 24,
+        "margem_direita": 24,
+        "calha": 16,
+        "colunas": 12,
+        "largura_coluna": 88
+      }
+    },
+    {
+      "name": "5. Veículo parado",
+      "internal_name": "ReportSection5",
+      "type": "normal",
+      "hidden": false,
+      "width": 1280,
+      "height": 720,
+      "visuals": [
+        {
+          "id": "t5",
+          "type": "textbox",
+          "x": 24,
+          "y": 24,
+          "width": 608,
+          "height": 64,
+          "z": 0,
+          "role": "identidade",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 16,
+            "width": 600,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_rota_5",
+          "type": "slicer",
+          "x": 856,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 1000,
+          "fields": [
+            "dRota.Rota"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dRota.Rota",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "f_3pl_5",
+          "type": "slicer",
+          "x": 1064,
+          "y": 24,
+          "width": 192,
+          "height": 64,
+          "z": 2000,
+          "fields": [
+            "dTransportadora.Transportadora"
+          ],
+          "slicer_mode": "Dropdown",
+          "field": "dTransportadora.Transportadora",
+          "role": "filtro",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 16,
+            "width": 192,
+            "height": 72
+          }
+        },
+        {
+          "id": "c_5_0",
+          "type": "card",
+          "x": 24,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 3000,
+          "fields": [
+            "fParada.Alertas no dia"
+          ],
+          "role": "kpi",
+          "principal": true,
+          "de": {
+            "x": 24,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_5_1",
+          "type": "card",
+          "x": 232,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 4000,
+          "fields": [
+            "fParada.Horas paradas no dia"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 232,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_5_2",
+          "type": "card",
+          "x": 440,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 5000,
+          "fields": [
+            "fViagem.Último dia carregado"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 440,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_5_3",
+          "type": "card",
+          "x": 648,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 6000,
+          "fields": [
+            "fParada.Alertas 7 dias"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 648,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_5_4",
+          "type": "card",
+          "x": 856,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 7000,
+          "fields": [
+            "fParada.Alertas 30 dias"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 856,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "c_5_5",
+          "type": "card",
+          "x": 1064,
+          "y": 104,
+          "width": 192,
+          "height": 80,
+          "z": 8000,
+          "fields": [
+            "fParada.Placas reincidentes"
+          ],
+          "role": "kpi",
+          "principal": false,
+          "de": {
+            "x": 1064,
+            "y": 104,
+            "width": 192,
+            "height": 88
+          }
+        },
+        {
+          "id": "alertas",
+          "type": "tableEx",
+          "x": 24,
+          "y": 200,
+          "width": 712,
+          "height": 416,
+          "z": 9000,
+          "title": "Alertas do último dia carregado",
+          "fields": [
+            "fViagem.Placa",
+            "dTransportadora.Transportadora",
+            "dRota.Rota",
+            "fParada.Início",
+            "fParada.Tipo de parada",
+            "fParada.Minutos parado no dia",
+            "fParada.Primeira ação"
+          ],
+          "role": "detalhe",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 208,
+            "width": 744,
+            "height": 416
+          }
+        },
+        {
+          "id": "alertas_dia",
+          "type": "columnChart",
+          "x": 752,
+          "y": 200,
+          "width": 504,
+          "height": 216,
+          "z": 10000,
+          "title": "Alertas por dia, últimos 30 dias",
+          "fields": [
+            "dCalendario.Data",
+            "fParada.Tipo de parada",
+            "fParada.Alertas 30 dias"
+          ],
+          "role": "comparacao",
+          "principal": false,
+          "de": {
+            "x": 784,
+            "y": 208,
+            "width": 472,
+            "height": 216
+          }
+        },
+        {
+          "id": "reincidentes",
+          "type": "tableEx",
+          "x": 752,
+          "y": 432,
+          "width": 504,
+          "height": 184,
+          "z": 11000,
+          "title": "Placas com parada não prevista, últimos 30 dias",
+          "fields": [
+            "fViagem.Placa",
+            "dTransportadora.Transportadora",
+            "fParada.Quebras 30 dias"
+          ],
+          "role": "detalhe",
+          "principal": false,
+          "de": {
+            "x": 784,
+            "y": 440,
+            "width": 472,
+            "height": 184
+          }
+        },
+        {
+          "id": "l5",
+          "type": "multiRowCard",
+          "x": 24,
+          "y": 632,
+          "width": 1232,
+          "height": 64,
+          "z": 12000,
+          "fields": [
+            "fParada.Leitura dos alertas"
+          ],
+          "role": "nota",
+          "principal": false,
+          "de": {
+            "x": 24,
+            "y": 640,
+            "width": 1232,
+            "height": 64
+          }
+        }
+      ],
+      "grid": {
+        "base": 8,
+        "margem": 24,
+        "margem_esquerda": 24,
+        "margem_direita": 24,
+        "calha": 16,
+        "colunas": 12,
+        "largura_coluna": 88
+      }
+    }
+  ],
+  "decisoes": [
+    "Proposta do motor ajustada à mão: ela espremia o título em 192 px e a tabela de ofensores de 416 para 168 px de altura.",
+    "Estrutura das páginas mantida; margem de 24 px nos quatro lados e toda borda de gráfico e tabela numa coluna do grid.",
+    "GROSS e alertas do dia abrem a linha de indicadores, no canto superior esquerdo.",
+    "No scorecard, o visual principal é a tabela, com a largura toda, por ter 10 colunas."
+  ],
+  "limitacoes": []
+}

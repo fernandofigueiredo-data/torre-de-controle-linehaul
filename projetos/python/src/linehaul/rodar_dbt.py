@@ -22,7 +22,7 @@ def main():
     env = dict(os.environ, PGHOST=c.get("host", ""), PGPORT=str(c.get("port") or 5432), PGUSER=c.get("user", ""),
                PGPASSWORD=c.get("password") or "", PGDATABASE=c.get("dbname", ""),
                PGSSLMODE=c.get("sslmode", "prefer"))
-    pasta = str(config.RAIZ / "dbt")
+    pasta = str(config.RAIZ / "projetos" / "sql" / "dbt")
     cmd = ["dbt", *sys.argv[1:], "--project-dir", pasta, "--profiles-dir", pasta]
     sys.exit(subprocess.call(cmd, env=env, cwd=pasta))
 

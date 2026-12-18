@@ -1,0 +1,28 @@
+# Contexto do projeto
+
+## Objetivo e público
+
+Mostrar, para quem cuida de uma operação de transporte, quais rotas atrasam, por quê e o que fazer primeiro. Serve também como portfólio de análise de dados e BI.
+
+## Termos
+
+| Termo | Significado |
+|---|---|
+| Linehaul | viagem do centro de distribuição até o hub de entrega |
+| GROSS | viagens que começaram a descarregar até o horário planejado |
+| NET | o mesmo, descontando o tempo parado em acidente registrado |
+| TT | tempo de trânsito prometido para a rota |
+| 3PL | transportadora contratada |
+| Crítica / ofensora / OK | abaixo de 88% / de 88% a 90% / a partir de 90% |
+| Além da meta | atrasos que passam dos 10% tolerados |
+| Gabarito | causas que o simulador injetou; o painel não lê |
+
+## Decisões
+
+- **Período do painel:** janeiro a setembro de 2025, a carga inicial. Outubro em diante entra pela rotina diária. Depois de uma carga nova, gere o painel e os slides de novo.
+- **Saída no horário:** até 10 minutos depois do planejado.
+- **Causa provável:** a maior parcela do atraso de cada viagem.
+- **Desvio de rota:** medido por parada a mais de 500 m da rota. A coluna `km_acima_rotograma` nunca acusa desvio, porque um sinal a cada 5 minutos subestima a distância.
+- **TT de Franca e Araraquara:** a viagem típica cabe no prazo; o que falta é folga (22 minutos). Dizer "o TT é menor que a viagem" estaria errado.
+- **Contagem do dbt:** o comando `build` reporta 55 itens, que são 22 modelos, 32 testes e 1 seed (18/12/2026).
+- **Visual:** laranja só marca o que está crítico. Cores e origem em [`docs/design-system/`](docs/design-system/).

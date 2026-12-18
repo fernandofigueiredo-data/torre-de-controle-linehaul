@@ -15,8 +15,31 @@ dados/brutos/*
 
 # Segredos
 .env
+.env.*
+!.env.exemplo
+*.pem
+*.key
+credentials.json
+service_account*.json
 
 # dbt
-dbt/target/
-dbt/logs/
-dbt/dbt_packages/
+projetos/sql/dbt/target/
+projetos/sql/dbt/logs/
+projetos/sql/dbt/dbt_packages/
+
+# Jupyter, testes e editor
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.vscode/
+.idea/
+
+# Sistema e temporários
+.DS_Store
+Thumbs.db
+*.bak
+*.tmp
+~$*
+
+# Capturas de sites de terceiros (uso só para estudo)
+referencias/

@@ -41,5 +41,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dbt-log
-          path: dbt/logs/
+          path: projetos/sql/dbt/logs/
           retention-days: 7
