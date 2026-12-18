@@ -28,7 +28,7 @@ TOTAL = {
     "Atraso médio (min)": f"select avg(atraso_min) {V} where not no_prazo",
     "GROSS 30 dias": f"select avg(no_prazo::int) {V} where data_operacao > {U} - 30",
     "Variação 30 dias (p.p.)": f"select 100 * (avg(no_prazo::int) filter (where data_operacao > {U} - 30) - avg(no_prazo::int) filter (where data_operacao <= {U} - 30)) {V} where data_operacao > {U} - 60",
-    "Atrasos além da meta": f"select greatest(count(*) filter (where not no_prazo) - 0.1 * count(*), 0) {V}",
+    "Atrasos além da meta": f"select sum(greatest(n, 0)) from (select count(*) filter (where not no_prazo) - 0.1 * count(*) as n {V} group by rota_id) x",
     "Rotas críticas": f"select count(*) from (select 1 {V} group by rota_id having avg(no_prazo::int) < 0.88) x",
     "Rotas ofensoras": f"select count(*) from (select 1 {V} group by rota_id having avg(no_prazo::int) >= 0.88 and avg(no_prazo::int) < 0.9) x",
     "Viagens com desvio": f"select avg((parada_fora_rota_min > 0)::int) {V}",

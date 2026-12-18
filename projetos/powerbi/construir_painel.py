@@ -156,9 +156,13 @@ def filtros(sufixo):
             filtro(f"f_onda_{sufixo}", c("fViagem", "Onda"), 1064)]
 
 
+# sem isto o Desktop abrevia 11.244 para "11 Mil"
+NUMERO_INTEIRO = {"labels": [{"properties": {"labelDisplayUnits": lit(1)}}]}
+
+
 def cartoes(sufixo, medidas, y=104, h=80):
     w = (1232 - 16 * (len(medidas) - 1)) // len(medidas)
-    return [vis("card", f"c_{sufixo}_{i}", 24 + i * (w + 16), y, w, h, m(nome)) for i, nome in enumerate(medidas)]
+    return [vis("card", f"c_{sufixo}_{i}", 24 + i * (w + 16), y, w, h, m(nome), objetos=NUMERO_INTEIRO) for i, nome in enumerate(medidas)]
 
 
 def tabela(nome, x, y, w, h, campos, ordem, texto, objetos=None, direcao="desc"):
@@ -194,10 +198,10 @@ def paginas():
                    "GROSS: descarga iniciada até o horário planejado. NET: desconta acidente na via. Viagens simuladas."),
             *filtros("1"),
             *cartoes("1", ["GROSS", "NET", "GROSS 30 dias", "Viagens", "Pontualidade de saída", "Atraso médio (min)"]),
-            vis("lineChart", "gross_semana", 24, 200, 712, 208, {"roles": {
+            vis("lineChart", "gross_semana", 24, 200, 712, 192, {"roles": {
                 "Category": [c("dCalendario", "Semana")], "Y": [m("GROSS semanal"), m("Meta GROSS")]}},
                 "GROSS por semana completa", linha_de({"GROSS semanal": "#066BC8", "Meta GROSS": "#757575"})),
-            barras("causas", 24, 424, 712, 192, c("fViagem", "Causa provável"), "Atrasos",
+            barras("causas", 24, 408, 712, 208, c("fViagem", "Causa provável"), "Atrasos",
                    "Viagens atrasadas por causa provável"),
             barras("gross_rota", 752, 200, 504, 416, ROTA, "GROSS",
                    "GROSS por rota: laranja abaixo de 88%, amarelo de 88% a 90%", BARRA_POR_FAIXA, "asc"),
@@ -225,21 +229,21 @@ def paginas():
             filtro("f_onda_3", c("fViagem", "Onda"), 1064),
             *cartoes("3", ["GROSS", "Faixa", "TT oficial (min)", "Trânsito mediano (min)", "Viagens acima do TT",
                            "Fila mediana (min)"]),
-            vis("waterfallChart", "parcelas", 24, 200, 608, 208,
+            vis("waterfallChart", "parcelas", 24, 200, 608, 192,
                 {"category": c("dParcela", "Parcela"), "measure": "Parcela do atraso (min)",
                  "sort": {"by": "dParcela.Parcela", "direction": "asc"}},
                 "De onde vem o atraso médio das viagens atrasadas (min)", PARCELA),
-            vis("lineChart", "tt_mes", 648, 200, 608, 208, {"roles": {
+            vis("lineChart", "tt_mes", 648, 200, 608, 192, {"roles": {
                 "Category": [c("dCalendario", "Mês")],
                 "Y": [m("Trânsito mediano (min)"), m("Trânsito das 10% mais lentas (min)"), m("TT oficial (min)")]},
                 "sort": {"by": "dCalendario.Mês", "direction": "asc"}}, "Tempo de trânsito por mês contra o TT oficial",
                 linha_de({"Trânsito mediano (min)": "#066BC8", "Trânsito das 10% mais lentas (min)": "#26AA99",
                           "TT oficial (min)": "#757575"})),
-            tabela("piores", 24, 424, 816, 192, [
+            tabela("piores", 24, 408, 816, 208, [
                 c("fViagem", "Viagem"), c("fViagem", "Data"), c("fViagem", "Onda"), c("fViagem", "Placa"), TRANSP,
                 c("fViagem", "Causa provável"), m("Atraso da viagem (min)")], "Atraso da viagem (min)",
                 "Viagens atrasadas, da pior para a melhor", SEM_TOTAL),
-            barras("causas_3", 856, 424, 400, 192, c("fViagem", "Causa provável"), "Atrasos",
+            barras("causas_3", 856, 408, 400, 208, c("fViagem", "Causa provável"), "Atrasos",
                    "Viagens atrasadas por causa provável"),
             leitura("l3", "Leitura da rota"),
         ],
@@ -249,15 +253,15 @@ def paginas():
             filtro("f_mes_4", c("dCalendario", "Mês"), 648),
             filtro("f_rota_4", ROTA, 856),
             filtro("f_onda_4", c("fViagem", "Onda"), 1064),
-            tabela("scorecard", 24, 104, 1232, 200, [
+            tabela("scorecard", 24, 104, 1232, 232, [
                 TRANSP, m("Viagens"), m("GROSS"), m("Faixa"), m("NET"), m("Pontualidade de saída"),
                 m("Viagens com desvio"), m("Paradas não previstas"), m("Paradas não previstas por mil viagens"),
                 m("Causa principal")], "GROSS", "Scorecard por transportadora", faixa_na_tabela(), "asc"),
-            barras("saida_3pl", 24, 320, 296, 296, TRANSP, "Pontualidade de saída", "Pontualidade de saída", direcao="asc"),
-            barras("desvio_3pl", 336, 320, 296, 296, TRANSP, "Viagens com desvio", "Viagens com parada fora da rota"),
-            barras("quebra_3pl", 648, 320, 296, 296, TRANSP, "Paradas não previstas por mil viagens",
+            barras("saida_3pl", 24, 352, 296, 264, TRANSP, "Pontualidade de saída", "Pontualidade de saída", direcao="asc"),
+            barras("desvio_3pl", 336, 352, 296, 264, TRANSP, "Viagens com desvio", "Viagens com parada fora da rota"),
+            barras("quebra_3pl", 648, 352, 296, 264, TRANSP, "Paradas não previstas por mil viagens",
                    "Paradas não previstas por mil viagens"),
-            tabela("placas", 960, 320, 296, 296, [c("fViagem", "Placa"), m("Paradas não previstas"), m("Horas paradas")],
+            tabela("placas", 960, 352, 296, 264, [c("fViagem", "Placa"), m("Paradas não previstas"), m("Horas paradas")],
                    "Paradas não previstas", "Placas com mais paradas não previstas", SEM_TOTAL),
             leitura("l4", "Leitura das transportadoras"),
         ],
@@ -304,6 +308,11 @@ def acabamento(m_por_tabela, pags):
         ok(server.pbix_set_partition_m("torre", tabela_, codigo))
     ok(server.pbix_datamodel_modify_metadata(
         "torre", "UPDATE [Column] SET FormatString = 'dd/mm/yyyy' WHERE ExplicitDataType = 9 AND Type = 1"))
+    # 1 = Ajustar à página; sem isto o Desktop estica os visuais até preencher a janela
+    layout = json.loads(json.loads(ok(server.pbix_get_layout_raw("torre")))["message"])
+    for pagina in layout["sections"]:
+        pagina["displayOption"] = 1
+    ok(server.pbix_set_layout_raw("torre", json.dumps(layout, ensure_ascii=False)))
     ok(server.pbix_save("torre", overwrite=True, backup=False))
     server.pbix_close("torre", force=True)
 

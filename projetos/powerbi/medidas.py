@@ -46,8 +46,9 @@ MEDIDAS = [
      + " RETURN IF(NOT ISBLANK(atual) && NOT ISBLANK(antes), (atual - antes) * 100)", "+0.0;-0.0;0.0",
      "GROSS dos últimos 30 dias menos o dos 30 dias anteriores"),
     ("fViagem", "Atrasos além da meta",
-     "VAR n = [Atrasos] - 0.1 * [Viagens] RETURN IF(n > 0, n)", "#,0",
-     "Atrasos que passam dos 10% tolerados pela meta de 90%"),
+     "VAR soma = SUMX(VALUES(dRota[Rota]), VAR n = [Atrasos] - 0.1 * [Viagens] RETURN IF(n > 0, n)) "
+     "RETURN IF(ISINSCOPE(dRota[Rota]), soma, soma + 0)", "#,0",
+     "Atrasos que passam dos 10% tolerados, somados só nas rotas abaixo da meta"),
     ("fViagem", "Rotas críticas", "COUNTROWS(FILTER(VALUES(dRota[Rota]), NOT ISBLANK([GROSS]) && [GROSS] < 0.88)) + 0", "0",
      "Rotas com GROSS abaixo de 88%"),
     ("fViagem", "Rotas ofensoras", "COUNTROWS(FILTER(VALUES(dRota[Rota]), [GROSS] >= 0.88 && [GROSS] < 0.9)) + 0", "0",
@@ -97,7 +98,8 @@ MEDIDAS = [
      f"VAR u = {ULTIMO_DIA} RETURN CALCULATE([Alertas], KEEPFILTERS(fViagem[Data] > u - 7)) + 0", "0",
      "Alertas dos últimos 7 dias"),
     ("fParada", "Alertas 30 dias",
-     f"VAR u = {ULTIMO_DIA} RETURN CALCULATE([Alertas], KEEPFILTERS(fViagem[Data] > u - 30))", "0",
+     f"VAR u = {ULTIMO_DIA} RETURN CALCULATE([Alertas], KEEPFILTERS(fViagem[Data] > u - 30)) "
+     "+ IF(ISINSCOPE(dCalendario[Data]), BLANK(), 0)", "0",
      "Alertas dos últimos 30 dias"),
     ("fParada", "Quebras 30 dias",
      f"VAR u = {ULTIMO_DIA} RETURN CALCULATE([Paradas não previstas], KEEPFILTERS(fViagem[Data] > u - 30))", "0",
@@ -107,28 +109,28 @@ MEDIDAS = [
 
     # --- leituras automáticas: mudam com o filtro e com a carga
     ("fViagem", "Leitura da malha",
-     '"A malha fez " & FORMAT([GROSS], "0.0%") & " de GROSS em " & FORMAT([Viagens], "#,0") & " viagens. Há " '
-     '& [Rotas críticas] & " rota(s) crítica(s) e " & [Rotas ofensoras] & " ofensora(s). '
+     '"A malha fez " & FORMAT([GROSS], "0.0%", "pt-BR") & " de GROSS em " & FORMAT([Viagens], "#,0", "pt-BR") & " viagens. Rotas críticas: " '
+     '& [Rotas críticas] & ". Rotas ofensoras: " & [Rotas ofensoras] & ". '
      'A causa provável mais comum dos atrasos é: " & [Causa principal] & "."', "", "Frase de resumo"),
     ("fViagem", "Leitura dos ofensores",
      'VAR ruins = FILTER(VALUES(dRota[Rota]), NOT ISBLANK([GROSS]) && [GROSS] < 0.9) RETURN IF(COUNTROWS(ruins) > 0, '
-     '"Abaixo de 90%: " & CONCATENATEX(ruins, dRota[Rota] & " (" & FORMAT([GROSS], "0.0%") & ", " & [Causa principal] '
+     '"Abaixo de 90%: " & CONCATENATEX(ruins, dRota[Rota] & " (" & FORMAT([GROSS], "0.0%", "pt-BR") & ", " & [Causa principal] '
      '& ")", "; ", [GROSS], ASC) & ".", "Nenhuma rota abaixo de 90% neste filtro.")', "", "Frase de resumo"),
     ("fViagem", "Leitura da rota",
-     'SELECTEDVALUE(dRota[Rota], "Rotas selecionadas") & ": " & FORMAT([GROSS], "0.0%") & " de GROSS. O trânsito mediano é de " '
+     'SELECTEDVALUE(dRota[Rota], "Rotas selecionadas") & ": " & FORMAT([GROSS], "0.0%", "pt-BR") & " de GROSS. O trânsito mediano é de " '
      '& FORMAT([Trânsito mediano (min)], "0") & " min para um TT de " & FORMAT([TT oficial (min)], "0") & " min, e " '
-     '& FORMAT([Viagens acima do TT], "0.0%") & " das viagens passam do TT. Causa provável mais comum: " & [Causa principal] & "."',
+     '& FORMAT([Viagens acima do TT], "0.0%", "pt-BR") & " das viagens passam do TT. Causa provável mais comum: " & [Causa principal] & "."',
      "", "Frase de resumo"),
     ("fViagem", "Leitura das transportadoras",
      '"Menor pontualidade de saída: " & CONCATENATEX(TOPN(1, VALUES(dTransportadora[Transportadora]), [Pontualidade de saída], ASC), '
-     'dTransportadora[Transportadora] & " (" & FORMAT([Pontualidade de saída], "0.0%") & ")") & ". Mais desvios: " '
+     'dTransportadora[Transportadora] & " (" & FORMAT([Pontualidade de saída], "0.0%", "pt-BR") & ")") & ". Mais desvios: " '
      '& CONCATENATEX(TOPN(1, VALUES(dTransportadora[Transportadora]), [Viagens com desvio]), '
-     'dTransportadora[Transportadora] & " (" & FORMAT([Viagens com desvio], "0.0%") & " das viagens)") '
+     'dTransportadora[Transportadora] & " (" & FORMAT([Viagens com desvio], "0.0%", "pt-BR") & " das viagens)") '
      '& ". Mais paradas não previstas: " & CONCATENATEX(TOPN(1, VALUES(dTransportadora[Transportadora]), '
      '[Paradas não previstas por mil viagens]), dTransportadora[Transportadora] & " (" '
-     '& FORMAT([Paradas não previstas por mil viagens], "0.0") & " por mil viagens)") & "."', "", "Frase de resumo"),
+     '& FORMAT([Paradas não previstas por mil viagens], "0.0", "pt-BR") & " por mil viagens)") & "."', "", "Frase de resumo"),
     ("fParada", "Leitura dos alertas",
-     '"Em " & FORMAT([Último dia carregado], "dd/mm/yyyy") & ", " & [Alertas no dia] & " parada(s) de mais de 30 minutos, '
-     'somando " & FORMAT([Horas paradas no dia], "0.0") & " horas. Em 30 dias, " & [Placas reincidentes] '
-     '& " placa(s) tiveram 2 ou mais paradas não previstas."', "", "Frase de resumo"),
+     '"Paradas de mais de 30 minutos em " & FORMAT([Último dia carregado], "dd/mm/yyyy") & ": " & [Alertas no dia] '
+     '& ", somando " & FORMAT([Horas paradas no dia], "0.0", "pt-BR") & " horas. '
+     'Placas com 2 ou mais paradas não previstas em 30 dias: " & [Placas reincidentes] & "."', "", "Frase de resumo"),
 ]
