@@ -104,7 +104,7 @@ A conferência compara 132 valores e só fecha com painel e banco no mesmo dia.
 ## Como ler
 
 - **Cores:** azul está na meta, amarelo está de 88% a 90%, laranja está abaixo de 88%.
-- **Partes do atraso:** somam o atraso médio. "Movimento além do TT" negativo quer dizer que o prazo tinha folga.
+- **Partes do atraso:** somam o atraso médio. "Além do TT" negativo quer dizer que o prazo tinha folga.
 - **30 dias:** sempre os últimos 30 dias carregados, mesmo com filtro de mês.
 - **Scorecard:** as transportadoras rodam rotas diferentes; o GROSS delas não é comparação direta.
 - **Veículo parado:** é o fechamento do último dia carregado, não tempo real.

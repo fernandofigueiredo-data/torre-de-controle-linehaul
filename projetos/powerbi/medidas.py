@@ -54,8 +54,8 @@ MEDIDAS = [
     ("fViagem", "Rotas ofensoras", "COUNTROWS(FILTER(VALUES(dRota[Rota]), [GROSS] >= 0.88 && [GROSS] < 0.9)) + 0", "0",
      "Rotas com GROSS de 88% a 90%"),
     ("fViagem", "Causa principal",
-     'CONCATENATEX(TOPN(1, FILTER(VALUES(fViagem[Causa provável]), [Atrasos] > 0), [Atrasos]), '
-     'fViagem[Causa provável], " / ")', "", "Causa provável com mais viagens atrasadas"),
+     'VAR topo = TOPN(1, FILTER(VALUES(fViagem[Causa provável]), [Atrasos] > 0), [Atrasos]) VAR n = COUNTROWS(topo) '
+     'RETURN IF(n > 1, "Empate entre " & n & " causas", MAXX(topo, fViagem[Causa provável]))', "", "Causa provável com mais viagens atrasadas"),
 
     # --- detalhe da rota
     ("fViagem", "TT oficial (min)", "AVERAGE(fViagem[tt_oficial_min])", "0", "Tempo de trânsito prometido"),

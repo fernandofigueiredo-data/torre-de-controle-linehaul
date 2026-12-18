@@ -30,7 +30,7 @@ TABELAS = {"dCalendario": "calendario", "dRota": "rota", "dTransportadora": "tra
 RELACOES = [("fViagem", "Data", "dCalendario", "Data"), ("fViagem", "rota_id", "dRota", "rota_id"),
             ("fViagem", "transportadora_id", "dTransportadora", "transportadora_id"),
             ("fParada", "Viagem", "fViagem", "Viagem")]
-PARCELAS = ["1. Saída atrasada", "2. Paradas na via", "3. Movimento além do TT", "4. Fila no hub"]
+PARCELAS = ["1. Saída atrasada", "2. Paradas na via", "3. Além do TT", "4. Fila no hub"]
 
 # tipo do PostgreSQL (oid) -> tipo do modelo
 TIPOS = {25: "String", 1043: "String", 23: "Int64", 20: "Int64", 701: "Double", 1700: "Double",
@@ -119,7 +119,14 @@ BARRA_POR_FAIXA = {"dataPoint": [{"properties": {"fill": cor_por_medida("Cor da 
 # quem lê o laranja é o atraso: o que soma minutos fica laranja, o que devolve minutos fica azul
 PARCELA = {"labels": [{"properties": {"show": lit(True)}}], "sentimentColors": [{"properties": {
     "increaseFill": cor("#EE4D2D"), "decreaseFill": cor("#066BC8"), "totalFill": cor("#595959")}}]}
+# nomes longos em gráfico estreito: até 45% da largura para o rótulo, senão o Desktop abrevia
+NOMES = {"categoryAxis": [{"properties": {"maxMarginFactor": {"expr": {"Literal": {"Value": "45L"}}}}}]}
 BARRA = {"labels": [{"properties": {"show": lit(True)}}], "valueAxis": [{"properties": {"show": lit(False)}}]}
+
+BARRA_ESTREITA = {**BARRA, **NOMES}
+# eixo até 115% para o número caber fora da barra
+BARRA_TAXA = {**NOMES, "labels": [{"properties": {"show": lit(True), "labelPosition": lit("OutsideEnd")}}],
+              "valueAxis": [{"properties": {"show": lit(False), "start": lit(0), "end": lit(1.15)}}]}
 
 
 def vis(tipo, nome, x, y, w, h, cfg=None, titulo=None, objetos=None):
@@ -129,10 +136,10 @@ def vis(tipo, nome, x, y, w, h, cfg=None, titulo=None, objetos=None):
     return v
 
 
-def titulo(nome, pergunta, apoio):
+def titulo(nome, pergunta, apoio, w=608):
     def run(t, tam, cor, negrito=False):
         return {"value": t, "textStyle": {"fontSize": f"{tam}pt", "color": cor, **({"fontWeight": "bold"} if negrito else {})}}
-    return vis("textbox", nome, 24, 24, 608, 64, objetos={
+    return vis("textbox", nome, 24, 24, w, 64, objetos={
         "general": [{"properties": {"paragraphs": [
             {"textRuns": [run("\u258d", 18, "#EE4D2D"), run(pergunta, 18, "#212121", True)]},
             {"textRuns": [run(apoio, 9, "#595959")]}]}}]})
@@ -212,13 +219,14 @@ def paginas():
                    "Crítica: abaixo de 88%. Ofensora: de 88% a 90%. Além da meta: atrasos acima dos 10% tolerados."),
             *filtros("2"),
             *cartoes("2", ["Rotas críticas", "Rotas ofensoras", "Atrasos", "Atrasos além da meta"]),
-            tabela("rotas", 24, 200, 816, 416, [
+            tabela("rotas", 24, 200, 864, 416, [
                 ROTA, m("Viagens"), m("GROSS"), m("Faixa"), m("NET"), m("GROSS 30 dias"), m("Variação 30 dias (p.p.)"),
                 m("Atrasos além da meta"), m("Causa principal")], "GROSS", "Rotas, da pior para a melhor",
-                faixa_na_tabela(), "asc"),
-            barras("alem_meta", 856, 200, 400, 200, ROTA, "Atrasos além da meta", "Atrasos além da meta por rota"),
-            barras("causas_2", 856, 416, 400, 200, c("fViagem", "Causa provável"), "Atrasos",
-                   "Causa provável (clique numa rota)"),
+                {**faixa_na_tabela(), "grid": [{"properties": {"rowPadding": lit(2)}}]}, "asc"),
+            barras("alem_meta", 904, 200, 352, 192, ROTA, "Atrasos além da meta", "Atrasos além da meta por rota",
+                   BARRA_ESTREITA),
+            barras("causas_2", 904, 408, 352, 208, c("fViagem", "Causa provável"), "Atrasos",
+                   "Causa provável (clique numa rota)", BARRA_ESTREITA),
             leitura("l2", "Leitura dos ofensores"),
         ],
         "3. Detalhe da rota": [
@@ -244,7 +252,7 @@ def paginas():
                 c("fViagem", "Causa provável"), m("Atraso da viagem (min)")], "Atraso da viagem (min)",
                 "Viagens atrasadas, da pior para a melhor", SEM_TOTAL),
             barras("causas_3", 856, 408, 400, 208, c("fViagem", "Causa provável"), "Atrasos",
-                   "Viagens atrasadas por causa provável"),
+                   "Viagens atrasadas por causa provável", BARRA_ESTREITA),
             leitura("l3", "Leitura da rota"),
         ],
         "4. Scorecard 3PL": [
@@ -257,26 +265,28 @@ def paginas():
                 TRANSP, m("Viagens"), m("GROSS"), m("Faixa"), m("NET"), m("Pontualidade de saída"),
                 m("Viagens com desvio"), m("Paradas não previstas"), m("Paradas não previstas por mil viagens"),
                 m("Causa principal")], "GROSS", "Scorecard por transportadora", faixa_na_tabela(), "asc"),
-            barras("saida_3pl", 24, 352, 296, 264, TRANSP, "Pontualidade de saída", "Pontualidade de saída", direcao="asc"),
-            barras("desvio_3pl", 336, 352, 296, 264, TRANSP, "Viagens com desvio", "Viagens com parada fora da rota"),
-            barras("quebra_3pl", 648, 352, 296, 264, TRANSP, "Paradas não previstas por mil viagens",
-                   "Paradas não previstas por mil viagens"),
-            tabela("placas", 960, 352, 296, 264, [c("fViagem", "Placa"), m("Paradas não previstas"), m("Horas paradas")],
+            barras("saida_3pl", 24, 352, 280, 264, TRANSP, "Pontualidade de saída", "Pontualidade de saída",
+                   BARRA_TAXA, "asc"),
+            barras("desvio_3pl", 320, 352, 280, 264, TRANSP, "Viagens com desvio", "Viagens com parada fora da rota",
+                   BARRA_ESTREITA),
+            barras("quebra_3pl", 616, 352, 280, 264, TRANSP, "Paradas não previstas por mil viagens",
+                   "Não previstas por mil viagens", BARRA_ESTREITA),
+            tabela("placas", 912, 352, 344, 264, [c("fViagem", "Placa"), m("Paradas não previstas"), m("Horas paradas")],
                    "Paradas não previstas", "Placas com mais paradas não previstas", SEM_TOTAL),
             leitura("l4", "Leitura das transportadoras"),
         ],
         "5. Veículo parado": [
             titulo("t5", "Quais veículos ficaram parados mais de 30 minutos?",
-                   "Fechamento do último dia carregado, não é tempo real. Primeira ação: sugestão por tipo de parada."),
+                   "Fechamento do último dia carregado, não é tempo real. Primeira ação: sugestão por tipo de parada.", 816),
             filtro("f_rota_5", ROTA, 856),
             filtro("f_3pl_5", TRANSP, 1064),
             *cartoes("5", ["Alertas no dia", "Horas paradas no dia", "Último dia carregado", "Alertas 7 dias",
                            "Alertas 30 dias", "Placas reincidentes"]),
-            tabela("alertas", 24, 200, 712, 416, [
+            tabela("alertas", 24, 200, 1232, 216, [
                 c("fViagem", "Placa"), TRANSP, ROTA, c("fParada", "Início"), c("fParada", "Tipo de parada"),
                 m("Minutos parado no dia"), c("fParada", "Primeira ação")], "Minutos parado no dia",
                 "Alertas do último dia carregado", SEM_TOTAL),
-            vis("columnChart", "alertas_dia", 752, 200, 504, 216, {"roles": {
+            vis("columnChart", "alertas_dia", 24, 432, 712, 184, {"roles": {
                 "Category": [c("dCalendario", "Data")], "Series": [c("fParada", "Tipo de parada")],
                 "Y": [m("Alertas 30 dias")]}}, "Alertas por dia, últimos 30 dias"),
             tabela("reincidentes", 752, 432, 504, 184, [
