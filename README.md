@@ -86,6 +86,8 @@ Essa taxa mede o método **neste ambiente simulado**. Numa operação real, com 
 **Resultado principal:** cinco páginas, uma por pergunta, com 42 medidas e uma frase de leitura que muda com o filtro  
 📁 [Ver projeto](projetos/powerbi/)
 
+![Página Visão da malha: GROSS de 90,9%, com três rotas críticas e uma ofensora](projetos/powerbi/capturas/1-visao-da-malha.png)
+
 ---
 
 ### 📑 Apresentação

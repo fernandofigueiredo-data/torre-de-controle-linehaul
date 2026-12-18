@@ -27,6 +27,21 @@ Painel de cinco páginas sobre as tabelas finais do dbt. O arquivo inteiro (mode
 - **Franca:** 83,4% no prazo e 74 atrasos além da meta, a rota que mais pesa.
 - **Transportadoras:** Expresso Planalto sai no horário em 74,6% das viagens; as outras, em 87% a 89%.
 
+![Página Visão da malha](capturas/1-visao-da-malha.png)
+
+![Página Detalhe da rota, com Franca selecionada](capturas/3-detalhe-da-rota.png)
+
+<details>
+<summary>Páginas Ofensores, Scorecard 3PL e Veículo parado</summary>
+
+![Página Ofensores](capturas/2-ofensores.png)
+
+![Página Scorecard 3PL](capturas/4-transportadoras.png)
+
+![Página Veículo parado](capturas/5-veiculo-parado.png)
+
+</details>
+
 ## Medidas DAX
 
 As 42 medidas estão em [`medidas.py`](medidas.py), com formato e descrição. As que carregam a lógica:
@@ -34,7 +49,10 @@ As 42 medidas estão em [`medidas.py`](medidas.py), com formato e descrição. A
 ```dax
 GROSS = DIVIDE(SUM(fViagem[no_prazo]), COUNTROWS(fViagem))
 
-Atrasos além da meta = VAR n = [Atrasos] - 0.1 * [Viagens] RETURN IF(n > 0, n)
+Atrasos além da meta =
+    VAR soma = SUMX(VALUES(dRota[Rota]),
+        VAR n = [Atrasos] - 0.1 * [Viagens] RETURN IF(n > 0, n))
+    RETURN IF(ISINSCOPE(dRota[Rota]), soma, soma + 0)
 
 Faixa = VAR g = [GROSS]
     RETURN IF(NOT ISBLANK(g), IF(g >= 0.9, "OK", IF(g >= 0.88, "Ofensora", "Crítica")))
@@ -64,7 +82,8 @@ flowchart LR
 | `conferir_painel.py` | compara o painel com o mesmo número calculado em SQL |
 | `tema-torre-linehaul.json` | tema importável em qualquer relatório ([design system](../../docs/design-system/)) |
 | `sql/` | uma consulta por tabela do modelo |
-| `layout_torre-de-controle-linehaul/` | registro do layout antes e depois, com a nota de cada página |
+| `capturas/` | imagens das cinco páginas |
+| `layout_torre-de-controle-linehaul/` | registro da reorganização do layout; depois dela, três páginas tiveram alturas ajustadas para as listas caberem |
 
 ## Como executar
 
