@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[4]
 CONFIG = RAIZ / "config" / "malha.yaml"
 BRUTOS = RAIZ / "dados" / "brutos"
 REFERENCIA = RAIZ / "saidas" / "referencia"
