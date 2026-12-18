@@ -1,164 +1,217 @@
-# Torre de Controle Linehaul
+# Torre de Controle Linehaul · quais rotas atrasam, e por quê
 
-Monitoramento de rotas de transferência (linehaul) de um centro de distribuição em Cravinhos/SP para 14 hubs de last mile no interior de SP e no Triângulo Mineiro.
+[![CI](https://github.com/fernandofigueiredo-data/torre-de-controle-linehaul/actions/workflows/ci.yml/badge.svg)](https://github.com/fernandofigueiredo-data/torre-de-controle-linehaul/actions/workflows/ci.yml)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=flat&logo=postgresql&logoColor=white)
+![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=flat&logo=powerbi&logoColor=black)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernandofigueiredoalves)
+[![Apresentação](https://img.shields.io/badge/apresentação-PDF-EE4D2D?style=flat)](docs/apresentacao/torre-de-controle-linehaul.pdf)
 
-O projeto responde às mesmas perguntas que um analista de monitoramento responde todo dia:
+> De 14 rotas de caminhão, quatro não cumprem a meta de 90% de viagens no prazo. Este projeto mostra quais são, por que atrasam e o que corrigir primeiro: 11.244 viagens modeladas em dbt no PostgreSQL, num painel Power BI de cinco páginas e numa apresentação de 9 slides.
 
-- Quais rotas estão abaixo da meta de GROSS (on-time bruto) e por quê?
-- O TT (tempo de trânsito) oficial de cada rota é realista?
-- Qual transportadora (3PL) sai atrasada, desvia do rotograma ou quebra mais?
-- O que é atraso da operação e o que é evento externo (acidente, chuva)?
+**As viagens são simuladas. Estradas, acidentes, chuva e tráfego são dados públicos reais.** Não há vínculo com a Shopee nem com qualquer transportadora.
 
-![GROSS por rota](saidas/figuras/01_gross_por_rota.png)
+**English summary.** A digital twin of a middle-mile trucking network (one distribution center, 14 hubs in Brazil). Trips are simulated on top of real roads, accidents, rainfall and truck traffic; dbt models on PostgreSQL then rebuild arrivals, stops and delay causes from GPS pings alone. Four of 14 routes miss the 90% on-time target. Adding 10 minutes to the promised transit time would bring two of them back above target; the other two need action on tax inspections and dock queues. Because the delay causes were injected on purpose, the diagnosis can be scored: it matches the true cause in 96.8% of late trips.
+
+---
+
+## Sobre este projeto
+
+Linehaul é a viagem entre o centro de distribuição e os hubs que fazem a entrega final. Se o caminhão chega tarde, a entrega do dia fica em risco. Quem monitora essa operação precisa responder todo dia: quais rotas estão fora da meta, o que causou cada atraso e com quem falar.
+
+Não existe dado público de viagens desse tipo. Por isso o projeto é um **gêmeo digital**: um simulador gera as viagens sobre estradas reais e injeta defeitos conhecidos, guardados num gabarito. A análise lê só o que uma empresa teria (horários e GPS) e tenta reencontrar os defeitos. No fim, o gabarito diz se ela acertou.
+
+## Principais resultados
+
+Janeiro a setembro de 2025. GROSS é a parcela de viagens que começaram a descarregar até o horário planejado.
+
+| Pergunta | Resposta | Onde |
+|---|---|---|
+| **Quais rotas estão abaixo da meta de 90%?** | Franca (83,4%), Uberaba (85,3%), Araraquara (87,7%) e Ribeirão Preto Sul (88,2%). A malha faz 90,9% e esconde as quatro. | [consulta](projetos/sql/analises/01_gross_por_rota.sql) · painel, páginas 1 e 2 |
+| **Por que elas atrasam?** | Não é um problema só. Ribeirão Preto Sul: 74% dos atrasos são fila no hub. Uberaba: 65% são retenção fiscal. Araraquara: 53% são trânsito ou prazo curto. Franca divide entre prazo curto (34%) e desvio de rota (31%). | [consulta](projetos/sql/analises/02_causa_por_rota.sql) · painel, página 3 |
+| **O tempo prometido (TT) é realista?** | Cabe na viagem típica, mas com pouca folga em Franca e Araraquara: 22 minutos. Com 10 a mais, elas iriam a 91,8% e 96,7%. Uberaba ficaria em 89,8%. | [consulta](projetos/sql/analises/03_folga_do_tt.sql) · painel, página 3 |
+| **Qual transportadora precisa de plano de ação?** | Expresso Planalto: só 74,6% das viagens saem no horário, contra 87% a 89% das outras. A Via Paulista se destaca em paradas não previstas e a TransCerrado em desvio de rota. | [consulta](projetos/sql/analises/04_scorecard_3pl.sql) · painel, página 4 |
+| **O que é culpa de evento externo?** | Pouco: descontar acidente na via sobe o resultado de 90,9% para 91,7%. | painel, página 1 |
+
+![Viagens no prazo por rota: quatro abaixo da meta de 90%](docs/apresentacao/img/q1-meta.png)
+
+## Recomendações
+
+1. **Rever o TT de Franca e Araraquara: 10 minutos a mais.** O GROSS da malha iria de 90,9% para 92,7%. Isso corrige o prazo, não a estrada: meça com o TT antigo e o novo, para não confundir régua com melhora.
+2. **Plano de saída com a Expresso Planalto.** Alvo de 87%, o menor resultado das outras quatro.
+3. **Escalonar as chegadas em Ribeirão Preto Sul**, que tem uma doca só.
+4. **Conferir documentos antes da saída para Uberaba** e tratar o desvio de rota com a TransCerrado, responsável por toda a rota de Franca.
+
+As ações ainda não foram aplicadas. Medir antes e depois é a próxima etapa.
+
+![Viagens no prazo hoje e com TT 10 minutos maior](docs/apresentacao/img/q3-tempo-prometido.png)
+
+## Dá para confiar no diagnóstico?
+
+A vantagem de um gêmeo digital é poder corrigir a própria prova. Comparando a análise com o gabarito (janeiro a outubro, 11.324 viagens):
+
+| Conferência | Resultado |
+|---|---|
+| Causa provável igual à causa injetada | 96,8% dos 1.033 atrasos |
+| Erro médio da hora de chegada estimada pelo GPS | 0,9 minuto |
+| Paradas por retenção fiscal encontradas | 177 de 178 |
+| Painel contra SQL | 132 de 132 valores iguais |
+
+Essa taxa mede o método **neste ambiente simulado**. Numa operação real, com sinal falho e causas misturadas, ela seria menor.
+
+---
+
+## Projetos
+
+### 🐍 Simulador e coleta em Python
+**Ferramentas:** Python, pandas, NumPy, Shapely, OSRM  
+**Dados:** estradas do OpenStreetMap, acidentes da ARTESP e da PRF, chuva do INMET, pedágios da ANTT  
+**Resultado principal:** 14.988 viagens e 395 mil sinais de GPS num ano, com sete causas de atraso injetadas e registradas num gabarito  
+📁 [Ver projeto](projetos/python/)
+
+---
+
+### 🗄️ Modelo de dados em SQL
+**Ferramentas:** PostgreSQL (Neon), dbt, GitHub Actions  
+**Dados:** 22 modelos e 32 testes, do dado bruto às tabelas do painel  
+**Resultado principal:** chegada, paradas e causa de cada atraso reconstruídas só com horários e GPS  
+📁 [Ver projeto](projetos/sql/)
+
+---
+
+### 📈 Painel Power BI
+**Ferramentas:** Power BI, DAX, pbix-mcp (painel gerado por código)  
+**Dados:** as tabelas finais do dbt, 11.244 viagens e 660 paradas  
+**Resultado principal:** cinco páginas, uma por pergunta, com 42 medidas e uma frase de leitura que muda com o filtro  
+📁 [Ver projeto](projetos/powerbi/)
+
+---
+
+### 📑 Apresentação
+**Ferramentas:** python-pptx, gráficos editáveis  
+**Resultado principal:** as respostas e as ações em 9 slides, com números lidos do próprio painel  
+📁 [PDF](docs/apresentacao/torre-de-controle-linehaul.pdf) · [`.pptx` editável](docs/apresentacao/torre-de-controle-linehaul.pptx)
+
+[![Capa da apresentação](docs/apresentacao/img/capa.png)](docs/apresentacao/torre-de-controle-linehaul.pdf)
+
+---
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    A[Dados públicos<br/>OSRM · ANTT · PRF · ARTESP · INMET] --> B[Simulador<br/>Python]
+    B --> C[(PostgreSQL<br/>raw)]
+    B -. causas injetadas .-> G[gabarito]
+    C --> D[staging e intermediate<br/>dbt]
+    D --> E[mart<br/>fct_viagem · fct_parada · dim_*]
+    E --> F[Power BI] --> H[Apresentação]
+    G -. só na conferência .-> E
+    I[GitHub Actions] -. carga diária + dbt + testes .-> C
+```
+
+O painel nunca lê o gabarito.
 
 ## O que é real e o que é simulado
 
-Não existe dado público de viagens da Shopee nem de nenhuma transportadora. Por isso o projeto é um **gêmeo digital**: as viagens são simuladas, mas a malha e o ambiente são reais.
-
-| Camada | Origem | Status |
+| Camada | Origem | Situação |
 |---|---|---|
-| Estradas, distâncias e tempos | OpenStreetMap via OSRM | **Real** |
-| Fluxo diário de caminhões na BR-050 | ANTT, praças de pedágio 2025 | **Real** |
-| Acidentes nas rodovias (local, hora, gravidade) | ARTESP 2025 e PRF 2025 | **Real** |
-| Chuva hora a hora | INMET, estações automáticas 2025 | **Real** |
-| Feriados nacionais e estaduais | pacote `holidays` | **Real** |
-| Localização do CD e dos hubs | pontos genéricos nas cidades | Hipótese |
-| Transportadoras, placas, ondas de saída, docas | fictícios | **Simulado** |
-| Viagens, horários, telemetria | gerados pelo simulador | **Simulado** |
+| Estradas, distâncias e tempos | OpenStreetMap via OSRM | Real |
+| Fluxo de caminhões na BR-050 | ANTT, praças de pedágio 2025 | Real |
+| Acidentes (local, hora, gravidade) | ARTESP e PRF 2025 | Real |
+| Chuva hora a hora | INMET 2025 | Real |
+| Posição do centro de distribuição e dos hubs | pontos genéricos nas cidades | Hipótese |
+| Transportadoras, placas, horários e viagens | gerados pelo simulador | Simulado |
 
-As causas de atraso são **injetadas de propósito** e ficam guardadas num gabarito (`gabarito.parquet` e `gabarito_rotas.parquet`). A análise das semanas seguintes tenta reencontrar essas causas só com o que um sistema real (TMS e rastreador) mostraria, e o gabarito diz se acertou.
-
-![Tempos por rota](saidas/figuras/02_tempos_por_rota.png)
-
-## Causas injetadas (o gabarito)
-
-| Causa | Quem é afetado | O que a análise deveria encontrar |
-|---|---|---|
-| Saída atrasada | transportadora LH-B | pontualidade de saída do CD abaixo das demais |
-| TT mal calibrado | rotas Franca e Araraquara | tempo real acima do TT oficial mesmo sem parada |
-| Desvio de rotograma | transportadora LH-C | km acima do rotograma e paradas fora da via |
-| Acidente na via | todas, em acidentes reais ARTESP/PRF | paradas longas no local e horário do acidente (candidatas a expurgo) |
-| Retenção fiscal | rotas Uberaba e Uberlândia (MG) | parada perto da divisa SP-MG em cerca de 15% das viagens |
-| Fila de descarga | hub Ribeirão Preto Sul (1 doca) | caminhão esperando no hub antes de descarregar |
-| Quebra de veículo | transportadora LH-D, 3 placas | paradas longas aleatórias, concentradas em poucas placas |
-
-Os sinais reais também entram: chuva forte aumenta o tempo de trânsito, o fluxo de caminhões da ANTT pesa no trânsito de cada dia, e as datas de campanha (1.1, 2.2… 12.12 e Black Friday) aumentam o volume e o atraso de saída.
-
-![Sinais reais e GROSS diário](saidas/figuras/03_sinais_reais_e_gross.png)
-
-## Resultado da semana 1
-
-- 14.988 viagens em 2025 (cerca de 41 por dia), 395 mil pings de GPS a cada 5 minutos.
-- GROSS da malha: **90,5%**. Três rotas críticas abaixo de 88% (Franca, Uberaba, Araraquara) e duas ofensoras entre 88% e 90% (Ribeirão Preto Sul, Jardinópolis).
-- 8 verificações automáticas passando (`tests/`): cronologia dos horários, soma das causas fechando com o atraso, doca nunca com mais caminhões que portas, pings sobre a rota.
-
-![Mapa da malha](saidas/figuras/04_mapa_malha.png)
-
-## Semana 2: banco na nuvem e modelagem em dbt
+## Estrutura do repositório
 
 ```
-parquet simulado ─► linehaul.carga ─► Neon (PostgreSQL)
-                                       raw ─► staging ─► mart ─► Power BI
-                                              (dbt: 22 modelos, 55 testes)
-GitHub Actions, todo dia 06:00: carga do próximo dia + dbt build
+torre-de-controle-linehaul/
+│
+├── README.md                     ← este arquivo
+├── contexto.md                   ← objetivo, termos e decisões do projeto
+├── pyproject.toml · uv.lock      ← dependências travadas
+├── config/malha.yaml             ← rotas, prazos e defeitos injetados
+│
+├── projetos/
+│   ├── python/                   ← coleta, simulador e carga (README próprio)
+│   ├── sql/                      ← projeto dbt e consultas de análise (README próprio)
+│   └── powerbi/                  ← painel, medidas, tema e conferência (README próprio)
+│
+├── docs/
+│   ├── apresentacao/             ← 9 slides (PDF, .pptx e o script que os gera)
+│   └── design-system/            ← cores, fontes e regras do painel e dos slides
+│
+├── dados/brutos/                 ← fora do git; o MANIFESTO.json tem URL e hash de cada arquivo
+├── saidas/                       ← dados tratados, viagens simuladas e figuras
+└── .github/workflows/            ← ci.yml · rotina-diaria.yml
 ```
 
-**Schemas no banco**
+## Como executar
 
-| Schema | O que tem | Quem vê |
-|---|---|---|
-| `raw` | O que o TMS e o rastreador mandariam: `viagem`, `telemetria`, mais dimensões e dados públicos (`acidente`, `chuva_rota_hora`, `antt_indice`, `posto_fiscal`, `rota_ponto`) | carga |
-| `staging` | Limpeza de nomes e tipos; paradas detectadas e chegada pelo GPS | dbt |
-| `mart` | `fct_viagem`, `fct_parada`, `fct_telemetria`, `mart_gross_rota_dia`, `dim_*` | Power BI |
-| `gabarito` | As causas injetadas | só a conferência; o painel não lê |
-
-**O que o SQL descobre sozinho, só com TMS + GPS**
-
-- **Chegada ao hub:** primeiro ping dentro de 500 m do hub, interpolado com o ping anterior. Se o sinal caiu na chegada, a hora é projetada pela velocidade do último ping.
-- **Paradas na via:** sequências de pings que andaram menos de 150 m, com 10 min ou mais. Cada parada é classificada pelo lugar:
-  - perto do posto fiscal da divisa: retenção fiscal;
-  - perto de um acidente real registrado no mesmo trecho e horário: incidente na via;
-  - a mais de 500 m do rotograma: fora da rota;
-  - nenhum dos casos acima: parada não prevista.
-- **Atraso decomposto em parcelas que somam o atraso:** saída atrasada + paradas + (tempo em movimento − TT oficial) + fila no hub.
-- **NET:** a viagem conta como no prazo se o atraso for menor que o tempo parado em acidente registrado. É o expurgo.
-
-**Conferência contra o gabarito** (jan a out de 2025, 11.324 viagens)
-
-| Item | Resultado |
-|---|---|
-| GROSS calculado no dbt | 90,88%, igual ao gabarito |
-| Erro médio da chegada pelo GPS | 0,9 min |
-| Paradas de retenção fiscal / fora da rota / não prevista achadas | 177 de 178 / 197 de 198 / 113 de 113 |
-| Paradas em acidente achadas | 161 de 164 |
-| Erro médio da duração de cada parada | 1,7 a 2,4 min |
-| Causa provável igual à causa injetada | 96,8% dos 1.033 atrasos |
-
-### Rodar o banco
-
-1. Copie `.env.exemplo` para `.env` e cole a URL do Neon em `DB_URL`. Para o dbt, use o host direto, sem `-pooler`.
-2. Carga inicial (jan a set de 2025) e modelos:
-
-```bash
-uv run python -m linehaul.carga referencia
-uv run python -m linehaul.carga dias --ate 2025-09-30
-uv run python -m linehaul.rodar_dbt build
-```
-
-3. Rotina diária: `uv run python -m linehaul.carga proximo-dia` carrega o dia seguinte ao último já carregado. A carga é idempotente: apaga o dia e regrava. O GitHub Actions ([rotina-diaria.yml](.github/workflows/rotina-diaria.yml)) roda isso todo dia às 06:00 com o segredo `DB_URL`. Com a carga inicial até setembro, a rotina "vive" outubro a dezembro de 2025, incluindo Black Friday e 12.12.
-
-O `linehaul.rodar_dbt` lê a `DB_URL` e passa a conexão ao dbt por variáveis de ambiente; a senha não fica em nenhum arquivo do repositório.
-
-## Como rodar
-
-Requer [uv](https://docs.astral.sh/uv/) e Python 3.12.
+Requer [uv](https://docs.astral.sh/uv/) e um PostgreSQL (o projeto usa o plano gratuito do [Neon](https://neon.com)). Os dados simulados já estão no repositório.
 
 ```bash
 uv sync
-uv run python -m linehaul.malha            # rotas reais no OSRM (servidor público)
-uv run python -m linehaul.coleta baixar    # ANTT, PRF, ARTESP, INMET (~400 MB em dados/brutos)
-uv run python -m linehaul.coleta processar # tabelas de referência em saidas/referencia
-uv run python -m linehaul.simulacao        # viagens, gabarito e telemetria em saidas/simulado
-uv run python -m linehaul.figuras          # gráficos de calibração em saidas/figuras
+```
+
+```bash
 uv run pytest -q
 ```
 
-A simulação usa semente fixa (`config/malha.yaml`), então o mesmo comando gera os mesmos dados. Todos os parâmetros (pesos de transportadora, probabilidades das falhas, ondas, docas) estão nesse arquivo.
+Para montar o banco, copie `.env.exemplo` para `.env`, preencha a `DB_URL` e rode, nesta ordem:
 
-Para não depender do servidor público do OSRM, é possível subir um OSRM local com Docker e apontar `OSRM_URL` para ele.
-
-## Estrutura
-
-```
-config/malha.yaml          parâmetros da malha e das falhas
-src/linehaul/malha.py      rotas OSRM (principal e alternativa)
-src/linehaul/coleta.py     download e tratamento das fontes públicas
-src/linehaul/simulacao.py  gerador de viagens, fila de doca e gabarito
-src/linehaul/telemetria.py pings de GPS ao longo da rota
-src/linehaul/figuras.py    gráficos de calibração
-src/linehaul/carga.py      carga no PostgreSQL (raw e gabarito)
-src/linehaul/rodar_dbt.py  roda o dbt com a conexão do .env
-dbt/                       modelos staging e mart, testes e macros (haversine em SQL puro)
-.github/workflows/         rotina diária
-dados/brutos/              arquivos baixados (fora do git; MANIFESTO.json tem URL, licença e sha256)
-saidas/referencia/         dados reais tratados
-saidas/simulado/           viagens.parquet (visão do TMS), telemetria.parquet, gabarito
+```bash
+uv run python -m linehaul.carga referencia
 ```
 
-## Fontes e licenças
+```bash
+uv run python -m linehaul.carga dias --ate 2025-09-30
+```
 
-- **OpenStreetMap** via OSRM: © colaboradores do OpenStreetMap, ODbL.
-- **ANTT**: volume de tráfego por praça de pedágio 2025, Portal de Dados Abertos da ANTT.
-- **PRF**: acidentes agrupados por ocorrência 2025, dados abertos da PRF.
-- **ARTESP**: acidentes nas rodovias concedidas de SP 2025, Portal de Dados Abertos da ARTESP.
-- **INMET**: dados históricos das estações automáticas 2025.
+```bash
+uv run python -m linehaul.rodar_dbt build
+```
 
-As URLs exatas, datas de download e hashes estão em `dados/brutos/MANIFESTO.json`.
+Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/python/) e [`projetos/powerbi/`](projetos/powerbi/).
 
-## Próximas semanas
+## Automação
 
-3. Painel em Power BI: visão da malha, ofensores 90/88, detalhe de rota, scorecard de 3PL, alerta de veículo parado.
-4. Três deep dives (fila de descarga, TT curto, retenção fiscal em MG) e recalibração do TT por rota.
-5. Planos de ação em Google Sheets carregados pelo Actions, medição antes/depois e book semanal.
+| Rotina | Quando | O que faz |
+|---|---|---|
+| [`ci.yml`](.github/workflows/ci.yml) | cada pull request | monta o banco do zero num PostgreSQL temporário, com os modelos e os testes |
+| [`rotina-diaria.yml`](.github/workflows/rotina-diaria.yml) | todo dia, 06:00 | carrega o próximo dia simulado e roda o dbt; falha se um teste falhar |
 
-**Aviso:** projeto de portfólio, sem vínculo com a Shopee. Transportadoras, placas e viagens são fictícias.
+## Stack tecnológica
+
+| Categoria | Ferramentas |
+|---|---|
+| Linguagens | SQL (PostgreSQL), Python 3.12, DAX |
+| Banco | PostgreSQL no Neon |
+| Modelagem e testes | dbt, pytest |
+| Dados geográficos | OSRM, Shapely, distância calculada em SQL puro |
+| Visualização | Power BI, matplotlib, python-pptx |
+| Rotina | GitHub Actions |
+
+## Limites
+
+- **As viagens são simuladas.** Os resultados mostram o método, não o desempenho de uma empresa real.
+- **Aumentar o TT é uma conta de prazo.** Supõe que a operação não muda.
+- **Transportadoras rodam rotas diferentes.** O GROSS delas não é comparação direta; por isso o plano de ação olha a saída.
+- **Quilometragem pelo GPS.** Com um sinal a cada 5 minutos, a distância medida fica abaixo da real. O desvio é medido pelas paradas a mais de 500 m da rota.
+
+## Próximas etapas
+
+1. Aplicar as ações no simulador e medir antes e depois.
+2. Relatório semanal automático com os planos de ação.
+
+## Contato
+
+- 💼 LinkedIn: [linkedin.com/in/fernandofigueiredoalves](https://www.linkedin.com/in/fernandofigueiredoalves)
+- 🐙 GitHub: [github.com/fernandofigueiredo-data](https://github.com/fernandofigueiredo-data)
+
+---
+
+*Fontes: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), ANTT, PRF, ARTESP e INMET, dados de 2025. URLs e datas em [`MANIFESTO.json`](dados/brutos/MANIFESTO.json).*  
+*Código sob licença [MIT](LICENSE). Projeto independente, sem vínculo com a Shopee.*
