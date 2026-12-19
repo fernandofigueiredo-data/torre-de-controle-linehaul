@@ -152,6 +152,47 @@ def mapa(hubs):
     plt.close(fig)
 
 
+def antes_e_depois():
+    """Rotas fora da meta: hoje, com as ações na operação e com o TT maior (lê saidas/cenarios/)."""
+    pasta = config.RAIZ / "saidas" / "cenarios"
+    rotas = pd.read_csv(pasta / "rotas.csv").set_index("rota")
+    acoes = pd.read_csv(pasta / "acoes.csv").set_index("cenario")
+    linhas = rotas[rotas["antes"] < 90].copy()
+    linhas.loc["Malha inteira"] = [acoes.loc["antes", "gross_tt_atual"], acoes.loc["todas", "gross_tt_atual"],
+                                   acoes.loc["todas", "gross_tt_novo"]]
+    linhas = linhas.iloc[::-1]
+    fig, ax = plt.subplots(figsize=(8.4, 4.4))
+    series = [("antes", "Hoje", "#757575", "#757575"), ("com_acoes", "Com as ações na operação", "#066BC8", "#066BC8"),
+              ("com_acoes_e_tt_novo", "Ações e 10 min a mais de prazo", "white", "#066BC8")]
+    for y, (rota, r) in enumerate(linhas.iterrows()):
+        ax.plot([r.min(), r.max()], [y, y], color=EIXO, lw=2, zorder=1)
+        vistos = set()
+        for col, _, miolo, borda in series:
+            if round(r[col], 1) in vistos:
+                continue
+            vistos.add(round(r[col], 1))
+            ax.scatter(r[col], y, s=85, color=miolo, edgecolor=borda, linewidth=2, zorder=3)
+            ax.text(r[col], y + 0.17, f"{r[col]:.1f}%".replace(".", ","), ha="center", va="bottom", fontsize=9, color=TINTA)
+    for _, nome, miolo, borda in series:
+        ax.scatter([], [], s=70, color=miolo, edgecolor=borda, linewidth=2, label=nome)
+    ax.axvline(90, color=TINTA_2, lw=1, ls=(0, (3, 3)), zorder=0)
+    ax.text(90, len(linhas) - 0.35, "meta 90%", ha="center", color=TINTA_2, fontsize=8)
+    ax.set_yticks(range(len(linhas)), linhas.index)
+    ax.set_ylim(-0.6, len(linhas) - 0.1)
+    ax.set_xlim(82, 100)
+    ax.set_xlabel("Viagens no prazo, janeiro a setembro de 2025 (%)")
+    ax.xaxis.grid(True, color=GRADE, lw=0.8)
+    ax.set_axisbelow(True)
+    fig.suptitle("Franca e Araraquara só batem a meta com um prazo maior", x=0.01, ha="left", fontsize=12,
+                 fontweight="bold", color=TINTA)
+    fig.legend(loc="upper left", bbox_to_anchor=(0.005, 0.94), ncol=3, frameon=False, fontsize=9)
+    fig.text(0.01, 0.01, "Cenários simulados com as mesmas viagens. Cada ação supõe que a meta dela foi atingida.",
+             color=TINTA_2, fontsize=8)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.9))
+    fig.savefig(config.FIGURAS / "05_antes_e_depois.png", dpi=160)
+    plt.close(fig)
+
+
 def main():
     config.garantir_pastas()
     v, hubs = _carregar()
@@ -159,6 +200,8 @@ def main():
     tempos_por_rota(v, hubs)
     sinais_reais(v)
     mapa(hubs)
+    if (config.RAIZ / "saidas" / "cenarios" / "acoes.csv").exists():
+        antes_e_depois()
     print("figuras em", config.FIGURAS)
 
 

@@ -15,9 +15,19 @@ Gera um ano de viagens de caminhão entre Cravinhos/SP e 14 hubs, sobre estradas
 
 - 14.988 viagens em 2025 (cerca de 41 por dia) e 395 mil sinais de GPS.
 - GROSS do ano: 90,5%.
-- 8 testes automáticos: ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, GPS sobre a rota.
+- 15 testes automáticos: cenário sem ação igual ao original, ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, GPS sobre a rota.
 
 ![Mapa da malha](../../saidas/figuras/04_mapa_malha.png)
+
+## Antes e depois das ações
+
+`cenarios.py` refaz as mesmas viagens com cada ação aplicada. Os sorteios são reaproveitados, então a diferença vem só da ação. O efeito segue adiante: quem sai antes pega outro trânsito, outros acidentes e outra fila. O resultado está no [README principal](../../README.md#antes-e-depois-das-ações) e em `saidas/cenarios/`.
+
+Leva cerca de 4 minutos, porque repete a conta com 30 outros sorteios:
+
+```bash
+uv run python -m linehaul.cenarios
+```
 
 ## Limpeza de dados em pandas
 
@@ -52,6 +62,7 @@ Chuva forte, fluxo de caminhões e datas de campanha (de 1.1 a 12.12 e Black Fri
 | `src/linehaul/malha.py` | rotas reais no OSRM, principal e alternativa |
 | `src/linehaul/coleta.py` | download e tratamento das fontes públicas |
 | `src/linehaul/simulacao.py` | viagens, fila de doca e gabarito |
+| `src/linehaul/cenarios.py` | antes e depois das ações, com as mesmas viagens |
 | `src/linehaul/telemetria.py` | sinais de GPS ao longo da rota |
 | `src/linehaul/carga.py` | carga no PostgreSQL |
 | `src/linehaul/rodar_dbt.py` | roda o dbt com a conexão do `.env`, sem gravar a senha |

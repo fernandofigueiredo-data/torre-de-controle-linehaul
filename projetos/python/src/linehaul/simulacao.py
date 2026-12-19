@@ -32,9 +32,9 @@ def _placas(rng, n: int) -> list[str]:
 
 
 class Gerador:
-    def __init__(self):
+    def __init__(self, semente: int | None = None):
         self.cfg = config.carregar()
-        self.rng = np.random.default_rng(self.cfg["semente"])
+        self.rng = np.random.default_rng(self.cfg["semente"] if semente is None else semente)
         self.inicio = pd.Timestamp(self.cfg["periodo"]["inicio"])
         self.fim = pd.Timestamp(self.cfg["periodo"]["fim"])
         self._carregar_referencias()
@@ -134,19 +134,23 @@ class Gerador:
 
     # ---------- execução de cada viagem ----------
 
-    def _atraso_saida(self, v) -> float:
+    def _atraso_saida(self, v) -> tuple[float, float, float]:
+        """Atraso total de saída e, dentro dele, a parte comum e a parte grave."""
         f = self.cfg["falhas"]["saida_atrasada"]
         perfil = self.perfil[v.transportadora_id] == "saida_atrasada"
-        atraso = self.rng.exponential(f["media_min_perfil"] if perfil else f["media_min_padrao"])
+        comum = atraso = self.rng.exponential(f["media_min_perfil"] if perfil else f["media_min_padrao"])
+        grave = 0.0
         if perfil and self.rng.random() < f["prob_grave_perfil"]:
-            atraso += self.rng.uniform(*f["grave_min"])
+            grave = self.rng.uniform(*f["grave_min"])
+            atraso += grave
         if v.campanha:
             atraso += self.rng.exponential(self.cfg["falhas"]["campanha"]["atraso_saida_extra_min"])
         if v.pos_feriado:
             atraso += self.rng.exponential(8)
-        return atraso
+        return atraso, comum, grave
 
-    def _multiplicador(self, rota_id: str, t_meio: float, dia: pd.Timestamp) -> float:
+    def _fator_previsivel(self, rota_id: str, t_meio: float, dia: pd.Timestamp) -> float:
+        """Efeito da hora, do fluxo de caminhões e da chuva no tempo de viagem, sem sorteio."""
         cfg = self.cfg
         hora = int((t_meio // 60) % 24)
         transito = cfg["transito_hora"][str(hora)]
@@ -154,8 +158,25 @@ class Gerador:
         mm = self.chuva[rota_id][min(int(t_meio // 60), len(self.chuva[rota_id]) - 1)]
         c = cfg["chuva"]
         chuva = c["forte_fator"] if mm >= c["forte_mm"] else c["leve_fator"] if mm >= c["leve_mm"] else 1.0
-        ruido = self.rng.lognormal(0, cfg["ruido_transito_dp"])
-        return transito * antt * chuva * ruido
+        return transito * antt * chuva
+
+    def _multiplicador(self, rota_id: str, t_meio: float, dia: pd.Timestamp) -> float:
+        return self._fator_previsivel(rota_id, t_meio, dia) * self.rng.lognormal(0, self.cfg["ruido_transito_dp"])
+
+    def _paradas_acidente(self, rota_id: str, variante: str, s_real: float, movimento: float) -> list[tuple]:
+        """Acidentes reais que ainda bloqueavam a via quando o caminhão passou."""
+        a = self.acidentes.get((rota_id, variante))
+        if a is None:
+            return []
+        t_passa = s_real + a["frac_rota"].to_numpy() * movimento
+        inicio, bloqueio = a["t_min"].to_numpy(), a["bloqueio_min"].to_numpy()
+        stops = []
+        for idx in np.flatnonzero((inicio <= t_passa) & (t_passa <= inicio + bloqueio)):
+            ac = a.iloc[idx]
+            espera = 0.7 * (ac["t_min"] + ac["bloqueio_min"] - t_passa[idx])
+            if espera >= 3:
+                stops.append(("incidente_via", ac["frac_rota"], espera, 0.0, int(ac["acidente_id"])))
+        return stops
 
     def executar(self, plano: pd.DataFrame):
         cfg, rng, f = self.cfg, self.rng, self.cfg["falhas"]
@@ -168,7 +189,7 @@ class Gerador:
             s_plan = (v.saida_planejada - t0).total_seconds() / 60
             c = dict.fromkeys(CAUSAS, 0.0)
 
-            c["saida_atrasada"] = self._atraso_saida(v)
+            c["saida_atrasada"], saida_comum, saida_grave = self._atraso_saida(v)
             s_real = s_plan + c["saida_atrasada"]
 
             variante = "principal"
@@ -187,17 +208,9 @@ class Gerador:
                 dur = rng.uniform(*f["desvio_rotograma"]["parada_min"])
                 c["desvio_rotograma"] += dur
                 stops.append(("parada_fora_rota", rng.uniform(0.3, 0.8), dur, rng.uniform(1.0, 3.0)))
-            chave = (r["rota_id"], variante)
-            if chave in self.acidentes:
-                a = self.acidentes[chave]
-                t_passa = s_real + a["frac_rota"].to_numpy() * movimento
-                bloqueado = (a["t_min"].to_numpy() <= t_passa) & (t_passa <= a["t_min"].to_numpy() + a["bloqueio_min"].to_numpy())
-                for idx in np.flatnonzero(bloqueado):
-                    ac = a.iloc[idx]
-                    espera = 0.7 * (ac["t_min"] + ac["bloqueio_min"] - t_passa[idx])
-                    if espera >= 3:
-                        c["incidente_via"] += espera
-                        stops.append(("incidente_via", ac["frac_rota"], espera, 0.0, int(ac["acidente_id"])))
+            for s in self._paradas_acidente(r["rota_id"], variante, s_real, movimento):
+                c["incidente_via"] += s[2]
+                stops.append(s)
             if uf_hub[v.hub_id] in f["retencao_fiscal"]["ufs"] and rng.random() < f["retencao_fiscal"]["prob"]:
                 dur = rng.lognormal(math.log(f["retencao_fiscal"]["duracao_media_min"]) - 0.125, 0.5)
                 c["retencao_fiscal"] = dur
@@ -212,7 +225,8 @@ class Gerador:
 
             portaria = s_real + movimento + sum(s[2] for s in stops)
             gab.append({"viagem_id": v.viagem_id, "hub_id": v.hub_id, "variante": variante,
-                        "t_saida_real": s_real, "t_portaria": portaria, "movimento_min": movimento, **c})
+                        "t_saida_real": s_real, "t_portaria": portaria, "movimento_min": movimento, "mult": mult,
+                        "saida_comum": saida_comum, "saida_grave": saida_grave, **c})
             for s in stops:
                 paradas.append({"viagem_id": v.viagem_id, "tipo": s[0], "frac_rota": s[1], "duracao_min": s[2],
                                 "fora_rota_km": s[3], "acidente_id": s[4] if len(s) > 4 else pd.NA})
@@ -227,13 +241,17 @@ class Gerador:
         return float(linha.acum[i] / linha.comprimento_m)
 
     def _fila_descarga(self, gab: pd.DataFrame) -> pd.DataFrame:
-        """Fila FIFO com N docas por hub: a chegada só é registrada quando a carreta encosta na doca."""
         f = self.cfg["falhas"]["fila_descarga"]
-        docas = {h["id"]: h["docas"] for h in self.cfg["hubs"]}
         gab = gab.sort_values("t_portaria").reset_index(drop=True)
         gab["manobra_min"] = self.rng.uniform(3, 8, len(gab))
         media = gab["hub_id"].map(f.get("descarga_media_por_hub", {})).fillna(f["descarga_media_min"])
         gab["descarga_min"] = np.clip(self.rng.normal(media, f["descarga_dp_min"]), 15, None)
+        return self._rodar_fila(gab)
+
+    def _rodar_fila(self, gab: pd.DataFrame) -> pd.DataFrame:
+        """Fila FIFO com N docas por hub: a chegada só é registrada quando a carreta encosta na doca."""
+        docas = {h["id"]: h["docas"] for h in self.cfg["hubs"]}
+        gab = gab.sort_values("t_portaria").reset_index(drop=True)
         inicio = np.zeros(len(gab))
         livre = {h: np.zeros(n) for h, n in docas.items()}
         for i, (hub, chegada, manobra, desc) in enumerate(
@@ -247,9 +265,8 @@ class Gerador:
 
     # ---------- montagem final ----------
 
-    def gerar(self):
-        plano = self.planejar()
-        gab, paradas = self.executar(plano)
+    def montar(self, plano: pd.DataFrame, gab: pd.DataFrame) -> pd.DataFrame:
+        """Junta plano e execução e calcula horários, atraso e causa principal de cada viagem."""
         t0 = self.inicio
         para_ts = lambda m: t0 + pd.to_timedelta(m, unit="min")
 
@@ -269,7 +286,12 @@ class Gerador:
         v["no_prazo"] = v["atraso_min"] <= 0
         contrib = v[CAUSAS].clip(lower=0)
         v["causa_principal"] = np.where(v["no_prazo"], "no_prazo", contrib.idxmax(axis=1))
+        return v
 
+    def gerar(self):
+        plano = self.planejar()
+        gab, paradas = self.executar(plano)
+        v = self.montar(plano, gab)
         viagens = v[["viagem_id", "data_operacao", "onda", "rota_id", "hub_id", "transportadora_id", "placa",
                      "saida_planejada", "saida_real", "chegada_planejada", "inicio_descarga", "fim_descarga",
                      "tt_oficial_min"]].sort_values("viagem_id").reset_index(drop=True)

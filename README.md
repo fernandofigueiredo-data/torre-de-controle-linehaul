@@ -43,9 +43,31 @@ Janeiro a setembro de 2025. GROSS é a parcela de viagens que começaram a desca
 3. **Escalonar as chegadas em Ribeirão Preto Sul**, que tem uma doca só.
 4. **Conferir documentos antes da saída para Uberaba** e tratar o desvio de rota com a TransCerrado, responsável por toda a rota de Franca.
 
-As ações ainda não foram aplicadas. Medir antes e depois é a próxima etapa.
+As ações foram testadas no simulador, na seção a seguir. Nenhuma foi aplicada numa operação real.
 
 ![Viagens no prazo hoje e com TT 10 minutos maior](docs/apresentacao/img/q3-tempo-prometido.png)
+
+## Antes e depois das ações
+
+Refiz as mesmas 11.244 viagens com as ações aplicadas. Trânsito, chuva, acidentes e tempo de descarga são os mesmos; só muda o que a ação muda. **O prazo prometido continua o atual**, então o ganho abaixo vem da operação.
+
+| Ação | Hipótese | Atrasos | GROSS da malha | Ganho |
+|---|---|---|---|---|
+| Nenhuma (hoje) | | 1.022 | 90,9% | |
+| Saída da Expresso Planalto | sai no ritmo das outras: de 74,6% para 88,9% no horário | 880 | 92,2% | +1,3 ponto |
+| Chegadas em Ribeirão Preto Sul | 60 minutos entre caminhões, não 30 | 888 | 92,1% | +1,2 ponto |
+| Desvio de rota da TransCerrado | metade dos casos evitada | 969 | 91,4% | +0,5 ponto |
+| Documentos de Uberaba | metade das retenções evitada | 995 | 91,2% | +0,2 ponto |
+| **As quatro juntas** | | **666** | **94,1%** | **+3,2 pontos** |
+
+![Quatro rotas fora da meta: hoje, com as ações e com o prazo maior](saidas/figuras/05_antes_e_depois.png)
+
+- **Comece por duas ações:** a saída da Expresso Planalto e o intervalo em Ribeirão Preto Sul trazem a maior parte do ganho.
+- **Franca e Araraquara precisam do prazo maior.** Só com as ações, ficam em 86,2% e 87,7%. Com 10 minutos a mais, passam da meta, e a malha chega a 95,8%.
+- **Uberaba fica no limite,** com 90,0%. Se a ação evitar só 25% das retenções, a rota para em 87,5%.
+- **O ganho típico é um pouco menor.** Repeti a conta com 30 outros sorteios: de 2,5 a 3,2 pontos, com 2,9 no caso do meio.
+
+O teste mostra quanto cada ação vale **se atingir a meta dela**. Não prova que ela atinge, nem inclui custo. Em Ribeirão Preto Sul, o segundo caminhão também passa a ser prometido 30 minutos mais tarde.
 
 ## Dá para confiar no diagnóstico?
 
@@ -206,6 +228,7 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 
 ## Limites
 
+- **O antes e depois é simulado.** Parte de hipóteses de melhora e não considera custo.
 - **As viagens são simuladas.** Os resultados mostram o método, não o desempenho de uma empresa real.
 - **Aumentar o TT é uma conta de prazo.** Supõe que a operação não muda.
 - **Transportadoras rodam rotas diferentes.** O GROSS delas não é comparação direta; por isso o plano de ação olha a saída.
@@ -213,8 +236,9 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 
 ## Próximas etapas
 
-1. Aplicar as ações no simulador e medir antes e depois.
-2. Relatório semanal automático com os planos de ação.
+1. Testar outros limites para parada, desvio e saída no horário, e mostrar o efeito no acerto.
+2. Estimar o custo das horas paradas por rota.
+3. Relatório semanal automático com os planos de ação.
 
 ## Contato
 

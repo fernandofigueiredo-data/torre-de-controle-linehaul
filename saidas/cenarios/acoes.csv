@@ -1,0 +1,7 @@
+cenario,descricao,viagens,atrasos,gross_tt_atual,gross_tt_novo,ganho_pp,ganho_pp_menor,ganho_pp_mediano,ganho_pp_maior
+antes,Sem ações,11244,1022,90.91,92.65,0.0,0.0,0.0,0.0
+saida,Saída da Expresso Planalto no ritmo das outras,11244,880,92.17,93.92,1.26,0.98,1.08,1.29
+descarga,"Ribeirão Preto Sul: 60 min entre caminhões, não 30",11244,888,92.1,93.85,1.19,0.79,0.98,1.16
+documentos,Uberaba: metade das retenções fiscais,11244,995,91.15,92.89,0.24,0.17,0.24,0.32
+desvio,TransCerrado: metade dos desvios de rota,11244,969,91.38,93.1,0.47,0.4,0.56,0.66
+todas,As quatro juntas,11244,666,94.08,95.79,3.17,2.54,2.87,3.17
