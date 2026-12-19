@@ -13,7 +13,7 @@ vars:
   raio_posto_fiscal_m: 2000
   dist_fora_rota_m: 500    # parada a mais de 500 m do rotograma = fora da rota
   parada_min_minutos: 10   # paradas menores são ignoradas (semáforo, pedágio)
-  velocidade_parado_kmh: 5
+  parado_m: 150            # andou menos que isto entre dois sinais de GPS = parado
   tolerancia_saida_min: 10 # saída até 10 min após o planejado conta como no horário
 
 models:

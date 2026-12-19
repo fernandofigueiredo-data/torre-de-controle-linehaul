@@ -1,0 +1,38 @@
+name: Relatório semanal
+
+# Toda segunda, depois da rotina diária: resume a última semana carregada no Neon.
+# O texto aparece na página da execução (aba Summary) e fica guardado como arquivo. Só lê o banco.
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # segunda, 08:00 em Brasília
+  workflow_dispatch:
+    inputs:
+      ate:
+        description: "Último dia da semana (AAAA-MM-DD). Vazio: último dia carregado"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  relatorio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DB_URL: ${{ secrets.DB_URL }}
+      ATE: ${{ inputs.ate }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Gera o relatório
+        run: uv run python -m linehaul.relatorio_semanal ${ATE:+--ate "$ATE"}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-semanal
+          path: saidas/relatorio_semanal/
+          retention-days: 90

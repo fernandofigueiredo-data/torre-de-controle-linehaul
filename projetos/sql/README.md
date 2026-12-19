@@ -28,6 +28,8 @@
 - **Parcelas do atraso:** saída atrasada + paradas + movimento além do TT + fila no hub.
 - **NET:** a viagem conta como no prazo se o atraso for menor que o tempo parado em acidente registrado.
 
+Esses limites foram testados contra o gabarito: veja [E se os limites fossem outros?](../../README.md#e-se-os-limites-fossem-outros)
+
 ## Camadas
 
 | Schema | O que tem | Quem usa |
@@ -45,6 +47,7 @@
 | [`analises/02_causa_por_rota.sql`](analises/02_causa_por_rota.sql) | por que cada rota atrasa |
 | [`analises/03_folga_do_tt.sql`](analises/03_folga_do_tt.sql) | quanto mudaria com um prazo maior |
 | [`analises/04_scorecard_3pl.sql`](analises/04_scorecard_3pl.sql) | saída, desvio e paradas por transportadora |
+| [`analises/05_custo_horas_paradas.sql`](analises/05_custo_horas_paradas.sql) | horas paradas e custo estimado por rota |
 | `dbt/models/` | staging, intermediate e marts |
 | `dbt/tests/` | regras de negócio: parcelas somam o atraso, NET nunca abaixo do GROSS, nenhum dia faltando |
 | `dbt/macros/` · `dbt/seeds/` | distância em SQL puro e postos fiscais |

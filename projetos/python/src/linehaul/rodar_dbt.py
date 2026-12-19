@@ -23,7 +23,7 @@ def main():
                PGPASSWORD=c.get("password") or "", PGDATABASE=c.get("dbname", ""),
                PGSSLMODE=c.get("sslmode", "prefer"))
     pasta = str(config.RAIZ / "projetos" / "sql" / "dbt")
-    cmd = ["dbt", *sys.argv[1:], "--project-dir", pasta, "--profiles-dir", pasta]
+    cmd = [sys.executable, "-c", "from dbt.cli.main import cli; cli()", *sys.argv[1:], "--project-dir", pasta, "--profiles-dir", pasta]
     sys.exit(subprocess.call(cmd, env=env, cwd=pasta))
 
 
