@@ -218,6 +218,7 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 
 ## Contato
 
+- ✉️ E-mail: [fernandofigueiredo123@gmail.com](mailto:fernandofigueiredo123@gmail.com)
 - 💼 LinkedIn: [linkedin.com/in/fernandofigueiredoalves](https://www.linkedin.com/in/fernandofigueiredoalves)
 - 🐙 GitHub: [github.com/fernandofigueiredo-data](https://github.com/fernandofigueiredo-data)
 
