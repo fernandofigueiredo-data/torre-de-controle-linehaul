@@ -16,6 +16,10 @@ dados/brutos/*
 # Saída do notebook de limpeza (refazer rodando o notebook)
 saidas/acidentes_sp_2025_limpo.csv
 
+# Relatórios semanais (o de setembro fica como exemplo)
+saidas/relatorio_semanal/*
+!saidas/relatorio_semanal/2025-09-28.md
+
 # Segredos
 .env
 .env.*

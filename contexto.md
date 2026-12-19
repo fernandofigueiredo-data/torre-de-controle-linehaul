@@ -25,5 +25,8 @@ Mostrar, para quem cuida de uma operação de transporte, quais rotas atrasam, p
 - **Desvio de rota:** medido por parada a mais de 500 m da rota. A coluna `km_acima_rotograma` nunca acusa desvio, porque um sinal a cada 5 minutos subestima a distância.
 - **TT de Franca e Araraquara:** a viagem típica cabe no prazo; o que falta é folga (22 minutos). Dizer "o TT é menor que a viagem" estaria errado.
 - **Antes e depois:** as ações são simuladas com o TT atual. O TT maior é só outra régua: no simulador ele não muda a viagem, então entra à parte. A metade das retenções e dos desvios evitada é hipótese.
+- **Limites:** 150 m, 10 minutos e 500 m foram testados contra o gabarito e mantidos. O teste roda num banco temporário, nunca no do projeto.
+- **Custo da hora parada:** 25 t (hipótese) a R$ 2,41 por tonelada-hora (ANTT, abril de 2025). É referência de preço, não valor devido: a lei só cobra após 5 horas.
+- **Relatório semanal:** o plano de ação usa 4 semanas e pelo menos 5 atrasos. Sai na página da execução no GitHub, sem e-mail.
 - **Contagem do dbt:** o comando `build` reporta 55 itens, que são 22 modelos, 32 testes e 1 seed (18/12/2026).
 - **Visual:** laranja só marca o que está crítico. Cores e origem em [`docs/design-system/`](docs/design-system/).

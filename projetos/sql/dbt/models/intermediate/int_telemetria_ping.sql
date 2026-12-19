@@ -1,5 +1,5 @@
 -- Cada ping com o deslocamento desde o ping anterior e a distância até o hub de destino.
--- "Parado" = andou menos de 150 m em relação ao ping anterior (mais robusto que a velocidade instantânea).
+-- "Parado" = andou menos que `parado_m` (150 m) em relação ao ping anterior (mais robusto que a velocidade instantânea).
 with base as (
     select
         t.viagem_id,
@@ -26,6 +26,6 @@ select
     coalesce({{ distancia_m('lat_ant', 'lon_ant', 'lat', 'lon') }}, 0) as deslocamento_m,
     dist_hub_m < {{ var('raio_hub_m') }} as no_hub,
     lat_ant is not null
-        and {{ distancia_m('lat_ant', 'lon_ant', 'lat', 'lon') }} < 150
+        and {{ distancia_m('lat_ant', 'lon_ant', 'lat', 'lon') }} < {{ var('parado_m') }}
         and dist_hub_m >= {{ var('raio_hub_m') }} as parado_na_via
 from base

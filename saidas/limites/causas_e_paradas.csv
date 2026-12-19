@@ -1,0 +1,11 @@
+limite,valor,usado,atrasos,acerto_causa_pct,paradas_reais,paradas_achadas,curtas_demais,paradas_inventadas
+parado_m,50,False,1022,96.6,637,633,22,0
+parado_m,150,True,1022,96.9,637,633,24,0
+parado_m,300,False,1022,96.9,637,633,28,0
+parada_min_minutos,10,True,1022,96.9,637,633,24,0
+parada_min_minutos,15,False,1022,96.8,637,602,0,0
+parada_min_minutos,20,False,1022,95.4,637,530,0,0
+dist_fora_rota_m,250,False,1022,96.9,637,633,24,0
+dist_fora_rota_m,500,True,1022,96.9,637,633,24,0
+dist_fora_rota_m,1000,False,1022,96.9,637,633,24,0
+dist_fora_rota_m,2000,False,1022,91.8,637,524,24,0

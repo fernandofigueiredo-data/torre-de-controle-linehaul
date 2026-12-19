@@ -69,6 +69,23 @@ Refiz as mesmas 11.244 viagens com as ações aplicadas. Trânsito, chuva, acide
 
 O teste mostra quanto cada ação vale **se atingir a meta dela**. Não prova que ela atinge, nem inclui custo. Em Ribeirão Preto Sul, o segundo caminhão também passa a ser prometido 30 minutos mais tarde.
 
+## Quanto custam as horas paradas
+
+De janeiro a setembro, os caminhões ficaram **689 horas parados**, cerca de **R$ 41,5 mil**. Conta como parado: retenção fiscal, acidente, desvio de rota, parada não prevista e espera no hub acima de 10 minutos.
+
+| Rota | Horas paradas | Custo estimado | Principal motivo |
+|---|---|---|---|
+| Ribeirão Preto Sul | 183 | R$ 11,1 mil | fila no hub |
+| São Carlos | 103 | R$ 6,2 mil | parada não prevista |
+| Uberaba | 85 | R$ 5,1 mil | retenção fiscal |
+| Uberlândia | 84 | R$ 5,1 mil | retenção fiscal |
+| Franca | 53 | R$ 3,2 mil | desvio de rota |
+| Outras nove | 181 | R$ 10,9 mil | |
+
+São Carlos e Uberlândia batem a meta de prazo, mas estão entre as quatro que mais perdem horas. Olhar só o prazo esconde esse custo.
+
+**É uma ordem de grandeza, não uma conta a pagar.** Usei R$ 2,41 por tonelada-hora, o [valor que a ANTT atualizou em abril de 2025](https://www.gov.br/antt/pt-br/assuntos/cargas/carga-descarga) para o tempo extra de carga e descarga, e uma carreta de 25 toneladas (hipótese). A lei só manda pagar depois de 5 horas de espera, e nenhuma viagem chegou a isso. O custo do atraso para o cliente não entra. [Ver consulta](projetos/sql/analises/05_custo_horas_paradas.sql).
+
 ## Dá para confiar no diagnóstico?
 
 A vantagem de um gêmeo digital é poder corrigir a própria prova. Comparando a análise com o gabarito (janeiro a outubro, 11.324 viagens):
@@ -81,6 +98,25 @@ A vantagem de um gêmeo digital é poder corrigir a própria prova. Comparando a
 | Painel contra SQL | 132 de 132 valores iguais |
 
 Essa taxa mede o método **neste ambiente simulado**. Numa operação real, com sinal falho e causas misturadas, ela seria menor.
+
+### E se os limites fossem outros?
+
+Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi de novo com o gabarito (janeiro a setembro, 1.022 atrasos e 637 paradas reais de 10 minutos ou mais):
+
+| Limite | Valor | Acerto da causa | Paradas achadas | Paradas curtas contadas a mais |
+|---|---|---|---|---|
+| **Usado no projeto** | 150 m, 10 min e 500 m | **96,9%** | **633** | **24** |
+| Distância para contar como parado | 50 m | 96,6% | 633 | 22 |
+| | 300 m | 96,9% | 633 | 28 |
+| Duração mínima da parada | 15 min | 96,8% | 602 | 0 |
+| | 20 min | 95,4% | 530 | 0 |
+| Distância para contar como desvio | 250 m ou 1 km | 96,9% | 633 | 24 |
+| | 2 km | 91,8% | 524 | 24 |
+
+- **O diagnóstico não depende do número exato.** Só um limite de desvio de 2 km derruba o acerto.
+- **Nenhuma parada foi inventada.** As 24 contadas a mais existiram, mas duraram entre 5 e 10 minutos. Com sinal a cada 5 minutos, a análise arredonda para 10.
+- **A duração mínima é uma troca.** Com 15 minutos essas 24 somem, mas outras 31 paradas de 10 minutos ou mais deixam de ser vistas. Mantive 10.
+- **A Expresso Planalto é a última com qualquer tolerância de saída:** 51,8% com 5 minutos, 74,6% com 10 e 85,4% com 15. As outras ficam entre 65% e 69%, 87% e 89%, 94% e 96%.
 
 ---
 
@@ -177,7 +213,7 @@ torre-de-controle-linehaul/
 │
 ├── dados/brutos/                 ← fora do git; o MANIFESTO.json tem URL e hash de cada arquivo
 ├── saidas/                       ← dados tratados, viagens simuladas e figuras
-└── .github/workflows/            ← ci.yml · rotina-diaria.yml
+└── .github/workflows/            ← ci.yml · rotina-diaria.yml · relatorio-semanal.yml
 ```
 
 ## Como executar
@@ -214,6 +250,7 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 |---|---|---|
 | [`ci.yml`](.github/workflows/ci.yml) | cada pull request | monta o banco do zero num PostgreSQL temporário, com os modelos e os testes |
 | [`rotina-diaria.yml`](.github/workflows/rotina-diaria.yml) | todo dia, 06:00 | carrega o próximo dia simulado e roda o dbt; falha se um teste falhar |
+| [`relatorio-semanal.yml`](.github/workflows/relatorio-semanal.yml) | toda segunda, 08:00 | resume a última semana carregada, com os planos de ação; fica na página da execução ([exemplo](saidas/relatorio_semanal/2025-09-28.md)) |
 
 ## Stack tecnológica
 
@@ -229,16 +266,11 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 ## Limites
 
 - **O antes e depois é simulado.** Parte de hipóteses de melhora e não considera custo.
+- **O custo das horas paradas é uma referência.** Depende da capacidade suposta e de um valor criado para outra situação.
 - **As viagens são simuladas.** Os resultados mostram o método, não o desempenho de uma empresa real.
 - **Aumentar o TT é uma conta de prazo.** Supõe que a operação não muda.
 - **Transportadoras rodam rotas diferentes.** O GROSS delas não é comparação direta; por isso o plano de ação olha a saída.
 - **Quilometragem pelo GPS.** Com um sinal a cada 5 minutos, a distância medida fica abaixo da real. O desvio é medido pelas paradas a mais de 500 m da rota.
-
-## Próximas etapas
-
-1. Testar outros limites para parada, desvio e saída no horário, e mostrar o efeito no acerto.
-2. Estimar o custo das horas paradas por rota.
-3. Relatório semanal automático com os planos de ação.
 
 ## Contato
 
