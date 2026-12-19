@@ -393,8 +393,8 @@ def implicacoes(prs, n):
 
 
 def proximos(prs, n):
-    s = base(prs, "Próximos passos", "Quatro ações, da mais rápida para a mais demorada", 4,
-             "As ações ainda não foram aplicadas. A medição de antes e depois é a próxima etapa do projeto.", escuro=True)
+    s = base(prs, "Próximos passos", "Na simulação, as ações 2 a 4 levam a malha de 90,9% a 94,1% sem mudar o prazo", 4,
+             "Na simulação, as ações na operação levam a malha de 90,9% a 94,1%, sem mexer no prazo. Falta o teste numa operação real.", escuro=True)
     caixa(s, 0.6, 2.05, 7.3, 4.6, BRANCO, None)
     bolinha(s, 1.0, 2.35, 0.56, "✓", COR["foco"])
     rotulo(s, 1.8, 2.52, 5.5, "Ação recomendada")
