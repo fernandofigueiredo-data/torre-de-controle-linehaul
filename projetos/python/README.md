@@ -64,6 +64,14 @@ O notebook [`limpeza_acidentes.ipynb`](notebooks/limpeza_acidentes.ipynb) limpa 
 
 É um estudo à parte: o simulador usa a própria rotina de tratamento, em `coleta.py`. Os registros repetidos ficam entre a capital e o litoral, fora da região das rotas, e não afetam os resultados do projeto.
 
+## Melhorou sozinho?
+
+O notebook [`melhorou_sozinho.ipynb`](notebooks/melhorou_sozinho.ipynb) mede quanto as 3 piores rotas do mês sobem no mês seguinte sem nenhuma ação: 2,3 pontos. Usa só os arquivos de `saidas/simulado/`, sem banco. O resultado está no [README principal](../../README.md#melhorou-sozinho).
+
+```bash
+uv run --with jupyterlab jupyter lab projetos/python/notebooks/melhorou_sozinho.ipynb
+```
+
 ## Causas injetadas
 
 | Causa | Quem é afetado | O que a análise deveria encontrar |
@@ -85,6 +93,8 @@ Chuva forte, fluxo de caminhões e datas de campanha (de 1.1 a 12.12 e Black Fri
 | Arquivo | Descrição |
 |---|---|
 | `notebooks/limpeza_acidentes.ipynb` | limpeza da base de acidentes em pandas básico |
+| `src/linehaul/pagina_exemplo.py` | gera o exemplo da [página Prazo Certo](../pagina/) |
+| `notebooks/melhorou_sozinho.ipynb` | quanto as piores rotas sobem sem nenhuma ação |
 | `src/linehaul/malha.py` | rotas reais no OSRM, principal e alternativa |
 | `src/linehaul/coleta.py` | download e tratamento das fontes públicas |
 | `src/linehaul/simulacao.py` | viagens, fila de doca e gabarito |

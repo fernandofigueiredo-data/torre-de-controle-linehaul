@@ -30,6 +30,8 @@ Mostrar, para quem cuida de uma operação de transporte, quais rotas atrasam, p
 - **Antes e depois:** as ações são simuladas com o TT atual. O TT maior é só outra régua: no simulador ele não muda a viagem, então entra à parte. A metade das retenções e dos desvios evitada é hipótese.
 - **Limites:** 150 m, 10 minutos e 500 m foram testados contra o gabarito e mantidos. O teste roda num banco temporário, nunca no do projeto.
 - **Prazo Certo:** a regra foi definida com janeiro a junho e conferida em julho a setembro, sem ajuste depois. Trânsito e chuva contam como prazo, porque o prazo precisa caber o dia comum. A segunda etapa só aparece quando a primeira explica menos da metade dos atrasos.
+- **Página Prazo Certo:** a regra existe em dois lugares, dbt e `projetos/pagina/calculo.js`. Mudou no dbt, mude na página e refaça o exemplo; `test_pagina.py` acusa a diferença. Nada é enviado pela página.
+- **Melhorou sozinho?** As 3 piores rotas do mês sobem 2,3 pontos no seguinte sem ação (1,7 pesando por viagem). Todo antes e depois deve usar pelo menos 3 meses de base e as rotas sem ação como comparação.
 - **Custo da hora parada:** 25 t (hipótese) a R$ 2,41 por tonelada-hora (ANTT, abril de 2025). É referência de preço, não valor devido: a lei só cobra após 5 horas.
 - **Relatório semanal:** o plano de ação usa 4 semanas e pelo menos 5 atrasos. Sai na página da execução no GitHub, sem e-mail.
 - **Contagem do dbt:** o comando `build` reporta 70 itens, que são 24 modelos, 45 testes e 1 seed (25/12/2026).

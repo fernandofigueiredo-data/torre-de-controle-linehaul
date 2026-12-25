@@ -1,0 +1,50 @@
+name: Publicar a página
+
+# Publica projetos/pagina no GitHub Pages quando ela muda na main. Só publica se a resposta for igual à do dbt.
+# Não usa segredo nem banco.
+on:
+  push:
+    branches: [main]
+    paths:
+      - projetos/pagina/**
+      - .github/workflows/publicar-pagina.yml
+  workflow_dispatch:
+
+concurrency:
+  group: pagina
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: A página responde igual ao dbt?
+        run: |
+          node --version
+          uv run --frozen pytest -q projetos/python/tests/test_pagina.py
+      - name: Separar só os arquivos do site
+        run: |
+          mkdir site
+          cp projetos/pagina/index.html projetos/pagina/*.css projetos/pagina/*.js site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: publicacao
+        uses: actions/deploy-pages@v5

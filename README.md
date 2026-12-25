@@ -92,6 +92,16 @@ As três fora da faixa: Bebedouro (81,9%), Araraquara (95,1%) e Ribeirão Preto 
 
 ![Página Prazo Certo: resposta de cada rota, prazo sugerido e atrasos por etapa](projetos/powerbi/capturas/6-prazo-certo.png)
 
+## Melhorou sozinho?
+
+Escolher as 3 piores rotas do mês e **não fazer nada** já faz o resultado delas subir 2,3 pontos no mês seguinte (33 escolhas em 2025). Elas não melhoram: voltam ao normal delas, de 83,8% para 86,1%, com média de 86,0% nos outros meses. O acaso sozinho produz uma subida entre 1,4 e 4,2 pontos.
+
+![As 3 piores do mês voltam ao normal sem nenhuma ação](saidas/figuras/06_melhorou_sozinho.png)
+
+O gráfico usa as 30 escolhas que têm mês anterior e seguinte; por isso os valores mudam um pouco.
+
+Por isso, um plano de ação deve ser comparado com pelo menos 3 meses da própria rota e com as rotas em que nada foi feito, nunca só com o mês ruim. [Ver notebook](projetos/python/notebooks/melhorou_sozinho.ipynb).
+
 ## Antes e depois das ações
 
 Refiz as mesmas 11.244 viagens com as ações aplicadas. Trânsito, chuva, acidentes e tempo de descarga são os mesmos; só muda o que a ação muda. **O prazo prometido continua o atual**, então o ganho abaixo vem da operação.
@@ -212,6 +222,15 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 
 ---
 
+### 📥 Página Prazo Certo
+**Ferramentas:** HTML, CSS e JavaScript, sem dependências  
+**Resultado principal:** solte uma planilha de viagens e veja a resposta de cada rota, sem cadastro; a planilha não sai do navegador. A conta é igual à do dbt nos 2.142 valores comparados  
+🔗 [Abrir a página](https://fernandofigueiredo-data.github.io/torre-de-controle-linehaul/) · 📁 [Ver projeto](projetos/pagina/)
+
+![Página Prazo Certo com o exemplo simulado](projetos/pagina/captura.jpg)
+
+---
+
 ### 📑 Apresentação
 **Ferramentas:** python-pptx, gráficos editáveis  
 **Resultado principal:** as respostas e as ações em 9 slides, com números lidos do próprio painel  
@@ -259,9 +278,10 @@ torre-de-controle-linehaul/
 ├── config/malha.yaml             ← rotas, prazos e defeitos injetados
 │
 ├── projetos/
-│   ├── python/                   ← coleta, simulador, carga e notebook de limpeza (README próprio)
+│   ├── python/                   ← coleta, simulador, carga e notebooks (README próprio)
 │   ├── sql/                      ← projeto dbt e consultas de análise (README próprio)
-│   └── powerbi/                  ← painel, medidas, tema e conferência (README próprio)
+│   ├── powerbi/                  ← painel, medidas, tema e conferência (README próprio)
+│   └── pagina/                   ← página que lê uma planilha e responde por rota (README próprio)
 │
 ├── docs/
 │   ├── apresentacao/             ← 9 slides (PDF, .pptx e o script que os gera)
@@ -269,7 +289,7 @@ torre-de-controle-linehaul/
 │
 ├── dados/brutos/                 ← fora do git; o MANIFESTO.json tem URL e hash de cada arquivo
 ├── saidas/                       ← dados tratados, viagens simuladas e figuras
-└── .github/workflows/            ← ci.yml · rotina-diaria.yml · relatorio-semanal.yml
+└── .github/workflows/            ← ci.yml · rotina-diaria.yml · relatorio-semanal.yml · publicar-pagina.yml
 ```
 
 ## Como executar
@@ -307,6 +327,7 @@ Detalhes em [`projetos/sql/`](projetos/sql/), [`projetos/python/`](projetos/pyth
 | [`ci.yml`](.github/workflows/ci.yml) | cada pull request | monta o banco do zero num PostgreSQL temporário, com os modelos e os testes |
 | [`rotina-diaria.yml`](.github/workflows/rotina-diaria.yml) | todo dia, 06:00 | carrega o próximo dia simulado e roda o dbt; falha se um teste falhar |
 | [`relatorio-semanal.yml`](.github/workflows/relatorio-semanal.yml) | toda segunda, 08:00 | resume a última semana carregada, com os planos de ação; fica na página da execução ([exemplo](saidas/relatorio_semanal/2025-09-28.md)) |
+| [`publicar-pagina.yml`](.github/workflows/publicar-pagina.yml) | quando a página muda na `main` | confere se ela responde igual ao dbt e publica no GitHub Pages |
 
 ## Stack tecnológica
 

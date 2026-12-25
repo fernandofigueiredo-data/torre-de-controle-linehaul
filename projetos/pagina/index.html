@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- connect-src 'none': o navegador bloqueia qualquer envio de dados por esta página -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Prazo Certo: por que cada rota atrasa</title>
+  <meta name="description" content="Solte a planilha de viagens e veja se o atraso de cada rota vem do prazo, da saída, da estrada ou da doca. Sem cadastro; a planilha não sai do seu computador.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 8h14' stroke='%23066BC8' stroke-width='2'/%3E%3Ccircle cx='10' cy='8' r='4' fill='%23EE4D2D'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <p class="marca">Prazo Certo</p>
+    <a href="https://github.com/fernandofigueiredo-data/torre-de-controle-linehaul">Código e método</a>
+  </header>
+
+  <main>
+    <section class="entrada" id="entrada" aria-labelledby="titulo">
+      <h1 id="titulo">Por que esta rota atrasa?</h1>
+      <p class="resumo">Solte a planilha de viagens. Para cada rota, a resposta é uma: o prazo, a saída, a estrada ou a doca.</p>
+      <div class="solta" id="solta">
+        <p class="solta-texto">Solte aqui um arquivo <b>.xlsx</b> ou <b>.csv</b></p>
+        <div class="acoes">
+          <label class="botao principal" for="arquivo">Escolher planilha</label>
+          <input class="so-leitor" type="file" id="arquivo" accept=".xlsx,.xlsm,.csv,.txt,.tsv">
+          <button class="botao" type="button" id="exemplo">Ver com um exemplo</button>
+          <button class="botao simples" type="button" id="modelo">Baixar modelo</button>
+        </div>
+        <p class="nota">Sem cadastro. A planilha é lida neste navegador e não sai do seu computador.</p>
+      </div>
+    </section>
+
+    <p class="aviso" id="aviso" role="alert" hidden></p>
+    <p class="so-leitor" id="situacao" role="status"></p>
+
+    <details class="colunas" id="colunas" hidden>
+      <summary><span id="colunas-titulo">Conferir as colunas</span></summary>
+      <div class="colunas-grade" id="colunas-grade"></div>
+    </details>
+
+    <section id="resultado" aria-labelledby="manchete" hidden>
+      <div class="manchete">
+        <h2 id="manchete" tabindex="-1"></h2>
+        <p id="periodo"></p>
+        <button class="botao" type="button" id="baixar">Baixar respostas</button>
+      </div>
+      <ul class="recados" id="recados"></ul>
+      <div class="rotas" id="rotas" role="table" aria-label="Resposta por rota">
+        <div class="rota cabeca" role="row">
+          <span role="columnheader">Rota</span>
+          <span role="columnheader">No prazo</span>
+          <span role="columnheader">Resposta</span>
+          <span role="columnheader" class="linha-cab">Atrasos por etapa</span>
+        </div>
+      </div>
+      <details class="recusadas" id="recusadas" hidden>
+        <summary id="recusadas-titulo"></summary>
+        <ul id="recusadas-lista"></ul>
+      </details>
+    </section>
+
+    <section class="metodo" aria-labelledby="metodo-titulo">
+      <h2 id="metodo-titulo">Como a resposta é calculada</h2>
+      <dl>
+        <div><dt>Saída</dt><dd>O caminhão saiu mais de 10 minutos depois da hora.</dd></div>
+        <div><dt>Estrada</dt><dd>Minutos parados no caminho, se a planilha tiver essa coluna.</dd></div>
+        <div><dt>Doca</dt><dd>Esperou mais de 10 minutos entre chegar e começar a descarregar.</dd></div>
+        <div><dt>Prazo</dt><dd>O que sobra: a viagem comum já não cabe no tempo planejado.</dd></div>
+      </dl>
+      <p>A etapa que mais causou atrasos vira a resposta. A conta usa os 90 dias até a última viagem, a meta de 90% no prazo e rotas com pelo menos 20 viagens. "Provisória" quer dizer que a diferença cabe na variação normal do acaso: a resposta pode mudar no mês seguinte.</p>
+      <p>"Resolvendo só a estrada" é uma conta sobre as viagens passadas, não uma garantia.</p>
+    </section>
+  </main>
+
+  <script src="calculo.js"></script>
+  <script src="leitura.js"></script>
+  <script src="pagina.js"></script>
+</body>
+</html>
