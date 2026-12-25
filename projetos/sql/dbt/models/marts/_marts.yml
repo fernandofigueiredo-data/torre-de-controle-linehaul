@@ -96,3 +96,47 @@ models:
       - name: faixa_gross
         tests:
           - accepted_values: {arguments: {values: ['ok (>=90%)', 'ofensora (88-90%)', 'critica (<88%)']}}
+
+  - name: fct_viagem_etapa
+    description: >
+      Uma linha por viagem, com o atraso dividido em prazo, saída, estrada e doca. As quatro parcelas somam o atraso.
+      Uma viagem atrasada pertence à etapa com a maior parcela.
+    columns:
+      - name: viagem_id
+        tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('fct_viagem'), field: viagem_id}}
+      - name: etapa_prazo_min
+        description: Quanto a viagem passaria do TT mesmo com saída, estrada e doca normais. Negativo é folga.
+      - name: etapa_do_atraso
+        tests:
+          - accepted_values: {arguments: {values: ['no_prazo', 'prazo', 'saida', 'estrada', 'doca', 'sem_gps']}}
+
+  - name: mart_prazo_certo
+    description: >
+      Prazo Certo. Uma resposta por rota e data de referência, com as viagens dos 90 dias anteriores a ela.
+      A cobertura de prova usa o mês seguinte, que o cálculo não viu.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: ['referencia', 'rota_id']
+    columns:
+      - name: rota_id
+        tests:
+          - relationships: {arguments: {to: ref('dim_rota'), field: rota_id}}
+      - name: resposta
+        tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['dentro_do_esperado', 'prazo', 'saida', 'estrada', 'doca', 'sem_gps']}
+      - name: firmeza
+        description: Firme quando a diferença passa da variação normal do acaso. Provisória também é uma resposta.
+        tests:
+          - accepted_values: {arguments: {values: ['firme', 'provisória']}}
+      - name: prazo_operacao_atual_min
+        description: Prazo que cobriria 90% das viagens do jeito que a operação roda hoje, de 5 em 5 minutos.
+      - name: prazo_viagem_normal_min
+        description: O mesmo prazo se saída, estrada e doca ficassem dentro do normal.
+      - name: prazo_sugerido_min
+        description: Só aparece quando o prazo é a primeira ou a segunda etapa do problema.

@@ -8,7 +8,7 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernandofigueiredoalves)
 [![Apresentação](https://img.shields.io/badge/apresentação-PDF-EE4D2D?style=flat)](docs/apresentacao/torre-de-controle-linehaul.pdf)
 
-> De 14 rotas de caminhão, quatro não cumprem a meta de 90% de viagens no prazo. Este projeto mostra quais são, por que atrasam e o que corrigir primeiro: 11.244 viagens modeladas em dbt no PostgreSQL, num painel Power BI de cinco páginas e numa apresentação de 9 slides.
+> De 14 rotas de caminhão, quatro não cumprem a meta de 90% de viagens no prazo. Este projeto mostra quais são, por que atrasam e o que corrigir primeiro: 11.244 viagens modeladas em dbt no PostgreSQL, num painel Power BI de seis páginas e numa apresentação de 9 slides.
 
 **As viagens são simuladas. Estradas, acidentes, chuva e tráfego são dados públicos reais.** Não há vínculo com a Shopee nem com qualquer transportadora.
 
@@ -47,7 +47,7 @@ O atraso de saída da Expresso Planalto se confirma na mesma rota. Já o desvio 
 
 ![Viagens no prazo por rota: quatro abaixo da meta de 90%](docs/apresentacao/img/q1-meta.png)
 
-> **Painel, slides e gráficos ainda são da versão anterior.** A correção do tempo típico mudou a causa de 11 dos 1.163 atrasos até outubro. Por isso eles diferem em até 2 pontos nas causas de algumas rotas (5 a 6 pontos em Bebedouro e Uberlândia, que têm poucos atrasos), nas placas e no acerto do diagnóstico. Prazos, metas e custos não mudaram.
+> **Slides e gráficos ainda são da versão anterior.** O painel já está atualizado. A correção do tempo típico mudou a causa de 11 dos 1.163 atrasos até outubro. Por isso eles diferem em até 2 pontos nas causas de algumas rotas (5 a 6 pontos em Bebedouro e Uberlândia, que têm poucos atrasos), nas placas e no acerto do diagnóstico. Prazos, metas e custos não mudaram.
 
 ## Recomendações
 
@@ -59,6 +59,38 @@ O atraso de saída da Expresso Planalto se confirma na mesma rota. Já o desvio 
 As ações foram testadas no simulador, na seção a seguir. Nenhuma foi aplicada numa operação real.
 
 ![Viagens no prazo hoje e com TT 10 minutos maior](docs/apresentacao/img/q3-tempo-prometido.png)
+
+## Prazo Certo: onde está o problema de cada rota?
+
+Para cada rota, uma resposta: **prazo, saída, estrada, doca** ou "dentro do esperado". Cada atraso é dividido entre as quatro etapas, e a etapa com mais atrasos dá a resposta. A conta usa os 90 dias antes da última carga (julho a setembro de 2025).
+
+| Rota | No prazo | Resposta | Firmeza | Se só isso for resolvido |
+|---|---|---|---|---|
+| Franca | 82,1% | estrada e prazo | provisória | 87,7% resolvendo só a estrada |
+| Uberaba | 85,8% | estrada | firme | 98,4% |
+| Araraquara | 87,8% | prazo: de 115 para 120 min | firme | 94,9% |
+| Jardinópolis | 89,1% | saída | provisória | 97,8% |
+| Barretos | 89,2% | estrada | provisória | 96,2% |
+| Outras nove | 91,0% a 96,8% | dentro do esperado | 6 firmes, 3 provisórias | |
+
+- **Franca precisa das duas coisas.** Mesmo sem nenhuma parada na estrada, ela ficaria abaixo da meta. O prazo que cobre a operação de hoje é 140 minutos, não 130.
+- **Prazo maior só é sugerido quando o prazo é parte do problema.** Em Uberaba, 15 minutos a mais também levariam à meta, mas esconderiam as paradas.
+- **Ribeirão Preto Sul está no período geral abaixo da meta, mas aqui não.** Nos últimos 90 dias ela fez 91,3%, sem ação nenhuma. A resposta é provisória e a doca segue como a etapa com mais atrasos.
+- **"Provisória"** quer dizer que a diferença cabe na variação normal do acaso. A resposta existe, mas pode mudar no mês seguinte.
+
+**Ele acerta?** Defini a regra olhando só janeiro a junho e conferi em julho a setembro:
+
+| Conferência | Resultado |
+|---|---|
+| Etapa com mais atrasos igual à do gabarito | 14 de 14 rotas |
+| Atrasos colocados na etapa certa | 307 de 330 (93%) |
+| Prazo calculado para cobrir 90% das viagens cobriu de 85% a 95% | 11 de 14 rotas |
+
+As três fora da faixa: Bebedouro (81,9%), Araraquara (95,1%) e Ribeirão Preto Sul (95,5%). Só Bebedouro ficou aquém. Não mudei a regra depois de ver esse resultado. Como no diagnóstico por viagem, o acerto vale no simulador e é um teto: quem escreveu a regra conhecia os defeitos injetados.
+
+[Ver consulta](projetos/sql/analises/06_prazo_certo.sql) · [respostas](saidas/prazo_certo/respostas.csv) · [conferência](saidas/prazo_certo/conferencia.csv) · painel, página 6
+
+![Página Prazo Certo: resposta de cada rota, prazo sugerido e atrasos por etapa](projetos/powerbi/capturas/6-prazo-certo.png)
 
 ## Antes e depois das ações
 
@@ -108,7 +140,7 @@ A vantagem de um gêmeo digital é poder corrigir a própria prova. Comparando a
 | Causa provável igual à causa injetada | 96,1% dos 1.033 atrasos |
 | Erro médio da hora de chegada estimada pelo GPS | 0,9 minuto |
 | Paradas por retenção fiscal encontradas | 177 de 178 |
-| Painel contra SQL | 132 de 132 valores iguais |
+| Painel contra SQL | 220 de 220 valores iguais |
 
 **Leia essa taxa como um teto.** Ela mede o método neste ambiente simulado, e a análise procura quase as mesmas causas que o simulador injeta. Piorei só o GPS e refiz a conta (janeiro a março, 365 atrasos):
 
@@ -164,7 +196,7 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 
 ### 🗄️ Modelo de dados em SQL
 **Ferramentas:** PostgreSQL (Neon), dbt, GitHub Actions  
-**Dados:** 22 modelos e 34 testes, do dado bruto às tabelas do painel  
+**Dados:** 24 modelos e 45 testes, do dado bruto às tabelas do painel  
 **Resultado principal:** chegada, paradas e causa de cada atraso reconstruídas só com horários e GPS  
 📁 [Ver projeto](projetos/sql/)
 
@@ -173,7 +205,7 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 ### 📈 Painel Power BI
 **Ferramentas:** Power BI, DAX, pbix-mcp (painel gerado por código)  
 **Dados:** as tabelas finais do dbt, 11.244 viagens e 660 paradas  
-**Resultado principal:** cinco páginas, uma por pergunta, com 42 medidas e uma frase de leitura que muda com o filtro  
+**Resultado principal:** seis páginas, uma por pergunta, com 54 medidas e uma frase de leitura que muda com o filtro  
 📁 [Ver projeto](projetos/powerbi/)
 
 ![Página Visão da malha: GROSS de 90,9%, com três rotas críticas e uma ofensora](projetos/powerbi/capturas/1-visao-da-malha.png)

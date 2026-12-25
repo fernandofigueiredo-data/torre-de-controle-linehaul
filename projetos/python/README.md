@@ -15,7 +15,7 @@ Gera um ano de viagens de caminhão entre Cravinhos/SP e 14 hubs, sobre estradas
 
 - 14.988 viagens em 2025 (cerca de 41 por dia) e 395 mil sinais de GPS.
 - GROSS do ano: 90,5%.
-- 25 testes automáticos: cenário sem ação igual ao original, ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, placa nunca em duas viagens ao mesmo tempo, GPS sobre a rota, plano de ação certo para cada causa.
+- 27 testes automáticos: cenário sem ação igual ao original, ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, placa nunca em duas viagens ao mesmo tempo, GPS sobre a rota, plano de ação certo para cada causa.
 
 ![Mapa da malha](../../saidas/figuras/04_mapa_malha.png)
 
@@ -35,6 +35,14 @@ uv run python -m linehaul.cenarios
 
 ```bash
 uv run python -m linehaul.limites
+```
+
+## Conferência do Prazo Certo
+
+`prazo_certo.py` compara as respostas do dbt com o gabarito em julho a setembro, meses que a regra não viu. Também usa um banco temporário e leva menos de 1 minuto. O resultado está no [README principal](../../README.md#prazo-certo-onde-está-o-problema-de-cada-rota).
+
+```bash
+uv run python -m linehaul.prazo_certo
 ```
 
 ## Relatório semanal
@@ -82,6 +90,7 @@ Chuva forte, fluxo de caminhões e datas de campanha (de 1.1 a 12.12 e Black Fri
 | `src/linehaul/simulacao.py` | viagens, fila de doca e gabarito |
 | `src/linehaul/cenarios.py` | antes e depois das ações, com as mesmas viagens |
 | `src/linehaul/limites.py` | testa outros limites contra o gabarito |
+| `src/linehaul/prazo_certo.py` | confere o Prazo Certo com o gabarito |
 | `src/linehaul/relatorio_semanal.py` | relatório da semana com planos de ação |
 | `src/linehaul/telemetria.py` | sinais de GPS ao longo da rota |
 | `src/linehaul/carga.py` | carga no PostgreSQL |

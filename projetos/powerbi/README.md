@@ -1,8 +1,8 @@
-# Painel Power BI: torre de controle em cinco perguntas
+# Painel Power BI: torre de controle em seis perguntas
 
 ## Resumo
 
-Painel de cinco páginas sobre as tabelas finais do dbt. O arquivo inteiro (modelo, 42 medidas DAX, tema e layout) é gerado por código, então cada mudança pode ser revisada no git.
+Painel de seis páginas sobre as tabelas finais do dbt. O arquivo inteiro (modelo, 54 medidas DAX, tema e layout) é gerado por código, então cada mudança pode ser revisada no git.
 
 ## Objetivos
 
@@ -20,14 +20,18 @@ Painel de cinco páginas sobre as tabelas finais do dbt. O arquivo inteiro (mode
 | **3. Detalhe da rota** | Por que esta rota atrasa? | partes do atraso, trânsito contra o TT |
 | **4. Scorecard 3PL** | Qual transportadora precisa de plano de ação? | saída, desvio e paradas por transportadora |
 | **5. Veículo parado** | Quais veículos ficaram parados mais de 30 minutos? | alertas do último dia, placas reincidentes |
+| **6. Prazo Certo** | Onde está o problema: prazo, saída, estrada ou doca? | resposta e prazo sugerido por rota, atrasos por etapa |
 
 ## Principais resultados
 
 - **Malha:** GROSS de 90,9% em 11.244 viagens, com três rotas críticas e uma ofensora.
 - **Franca:** 83,4% no prazo e 74 atrasos além da meta, a rota que mais pesa.
 - **Transportadoras:** Expresso Planalto sai no horário em 74,6% das viagens; as outras, em 87% a 89%.
+- **Prazo Certo:** cinco rotas com problema nos últimos 90 dias. Só duas pedem prazo maior: Franca (130 para 140 minutos, resposta provisória) e Araraquara (115 para 120).
 
 ![Página Visão da malha](capturas/1-visao-da-malha.png)
+
+![Página Prazo Certo, com a resposta de cada rota](capturas/6-prazo-certo.png)
 
 ![Página Detalhe da rota, com Franca selecionada](capturas/3-detalhe-da-rota.png)
 
@@ -44,7 +48,7 @@ Painel de cinco páginas sobre as tabelas finais do dbt. O arquivo inteiro (mode
 
 ## Medidas DAX
 
-As 42 medidas estão em [`medidas.py`](medidas.py), com formato e descrição. As que carregam a lógica:
+As 54 medidas estão em [`medidas.py`](medidas.py), com formato e descrição. As que carregam a lógica:
 
 ```dax
 GROSS = DIVIDE(SUM(fViagem[no_prazo]), COUNTROWS(fViagem))
@@ -68,9 +72,11 @@ flowchart LR
     dRota --> fViagem
     dTransportadora --> fViagem
     fViagem --> fParada
+    dRota --> fPrazo
+    dRota --> fEtapa
 ```
 
-`dParcela` fica solta: serve só ao gráfico das partes do atraso.
+`dParcela` fica solta: serve só ao gráfico das partes do atraso. `fPrazo` e `fEtapa` já vêm resumidas em 90 dias, por isso não se ligam ao calendário.
 
 ## Arquivos
 
@@ -82,7 +88,7 @@ flowchart LR
 | `conferir_painel.py` | compara o painel com o mesmo número calculado em SQL |
 | `tema-torre-linehaul.json` | tema importável em qualquer relatório ([design system](../../docs/design-system/)) |
 | `sql/` | uma consulta por tabela do modelo |
-| `capturas/` | imagens das cinco páginas |
+| `capturas/` | imagens das seis páginas |
 | `layout_torre-de-controle-linehaul/` | registro da reorganização do layout; depois dela, três páginas tiveram alturas ajustadas para as listas caberem |
 
 ## Como executar
@@ -97,7 +103,7 @@ uv run --with pbix-mcp==0.9.153 python projetos/powerbi/construir_painel.py
 uv run --with pbix-mcp==0.9.153 python projetos/powerbi/conferir_painel.py
 ```
 
-A conferência compara 132 valores e só fecha com painel e banco no mesmo dia.
+A conferência compara 220 valores e só fecha com painel e banco no mesmo dia. Este arquivo para em 30/09/2025; a rotina diária já levou o banco adiante. Para repetir os mesmos números, aponte a `DB_URL` para um banco carregado até essa data.
 
 **Botão Atualizar:** em **Transformar dados > Configurações da fonte de dados**, troque `SEU-HOST.neon.tech` pelo host do banco, informe usuário e senha e aprove as consultas (são as de `sql/`, só leitura). A senha não fica no arquivo.
 
@@ -106,6 +112,7 @@ A conferência compara 132 valores e só fecha com painel e banco no mesmo dia.
 - **Cores:** azul está na meta, amarelo está de 88% a 90%, laranja está abaixo de 88%.
 - **Partes do atraso:** somam o atraso médio. "Além do TT" negativo quer dizer que o prazo tinha folga.
 - **30 dias:** sempre os últimos 30 dias carregados, mesmo com filtro de mês.
+- **Prazo Certo:** janela fixa de 90 dias, sem filtro de mês. "Provisória" quer dizer que a distância da meta cabe na variação normal do acaso. Prazo sugerido vazio: mudar o prazo não é a resposta.
 - **Scorecard:** as transportadoras rodam rotas diferentes; o GROSS delas não é comparação direta.
 - **Veículo parado:** é o fechamento do último dia carregado, não tempo real.
 

@@ -17,6 +17,10 @@ vars:
   tipico_dias: 90          # tempo típico da rota: mediana dos dias anteriores, até este limite
   tipico_min_viagens: 10   # com menos viagens que isto, a referência é o TT oficial
   tolerancia_saida_min: 10 # saída até 10 min após o planejado conta como no horário
+  manobra_min: 10          # espera no hub até 10 min é manobra, não fila
+  prazo_dias: 90           # Prazo Certo: dias anteriores usados em cada resposta
+  prazo_min_viagens: 20    # com menos viagens que isto, a rota ainda não recebe resposta
+  meta_gross: 0.9          # meta de viagens no prazo
 
 models:
   linehaul:

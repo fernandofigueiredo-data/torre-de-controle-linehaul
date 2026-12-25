@@ -2,7 +2,7 @@
 
 ## Resumo
 
-22 modelos que partem do que um sistema de transporte e um rastreador mandariam e chegam às tabelas do painel. O SQL descobre sozinho a hora de chegada, as paradas e a causa provável de cada atraso.
+24 modelos que partem do que um sistema de transporte e um rastreador mandariam e chegam às tabelas do painel. O SQL descobre sozinho a hora de chegada, as paradas e a causa provável de cada atraso.
 
 ## Objetivos
 
@@ -27,6 +27,7 @@
 - **Parada:** sinais seguidos que andaram menos de 150 m, por 10 minutos ou mais. O lugar define o tipo: posto fiscal, acidente registrado, fora da rota (mais de 500 m) ou não prevista.
 - **Parcelas do atraso:** saída atrasada + paradas + movimento além do TT + fila no hub.
 - **Tempo típico da rota:** mediana do tempo em movimento nos 90 dias anteriores, sem o próprio dia. Com menos de 10 viagens de histórico, a referência é o TT oficial (`tipico_sem_historico`).
+- **Prazo Certo:** a viagem normal sai até 10 minutos depois, não para na via e espera até 10 minutos no hub. O que ela ainda passa do TT é do prazo; o resto é da saída, da estrada ou da doca. As quatro parcelas somam o atraso (`fct_viagem_etapa`). `mart_prazo_certo` dá uma resposta por rota no dia 1º de cada mês e na data mais recente (`atual`), sempre com os 90 dias anteriores.
 - **NET:** a viagem conta como no prazo se o atraso for menor que o tempo parado em acidente registrado.
 
 Esses limites foram testados contra o gabarito: veja [E se os limites fossem outros?](../../README.md#e-se-os-limites-fossem-outros)
@@ -37,7 +38,7 @@ Esses limites foram testados contra o gabarito: veja [E se os limites fossem out
 |---|---|---|
 | `raw` | viagens, GPS e dados públicos, como chegam | carga |
 | `staging` | nomes e tipos limpos; paradas e chegada detectadas | dbt |
-| `mart` | `fct_viagem`, `fct_parada`, `fct_telemetria`, `mart_gross_rota_dia`, `dim_*` | painel |
+| `mart` | `fct_viagem`, `fct_parada`, `fct_viagem_etapa`, `fct_telemetria`, `mart_gross_rota_dia`, `mart_prazo_certo`, `dim_*` | painel |
 | `gabarito` | as causas injetadas | só a conferência |
 
 ## Arquivos
@@ -49,8 +50,9 @@ Esses limites foram testados contra o gabarito: veja [E se os limites fossem out
 | [`analises/03_folga_do_tt.sql`](analises/03_folga_do_tt.sql) | quanto mudaria com um prazo maior |
 | [`analises/04_scorecard_3pl.sql`](analises/04_scorecard_3pl.sql) | saída, desvio e paradas por transportadora |
 | [`analises/05_custo_horas_paradas.sql`](analises/05_custo_horas_paradas.sql) | horas paradas e custo estimado por rota |
+| [`analises/06_prazo_certo.sql`](analises/06_prazo_certo.sql) | se o problema da rota é prazo, saída, estrada ou doca |
 | `dbt/models/` | staging, intermediate e marts |
-| `dbt/tests/` | regras de negócio: parcelas somam o atraso, NET nunca abaixo do GROSS, tempo típico só com o passado, nenhum dia faltando |
+| `dbt/tests/` | regras de negócio: parcelas somam o atraso, NET nunca abaixo do GROSS, tempo típico e Prazo Certo só com o passado, etapas somam o atraso, nenhum dia faltando |
 | `dbt/macros/` · `dbt/seeds/` | distância em SQL puro e postos fiscais |
 
 ## Como executar
@@ -83,7 +85,7 @@ A carga apaga e regrava o dia, então rodar duas vezes não duplica.
 ![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white)
 
 - PostgreSQL no Neon, sem extensões
-- dbt com 22 modelos, 34 testes e 1 seed
+- dbt com 24 modelos, 45 testes e 1 seed
 - Funções de janela, CTEs, percentis e detecção de sequências
 
 ## Fonte dos dados

@@ -107,6 +107,27 @@ MEDIDAS = [
     ("fParada", "Placas reincidentes", "COUNTROWS(FILTER(VALUES(fViagem[Placa]), [Quebras 30 dias] >= 2)) + 0", "0",
      "Placas com 2 ou mais paradas não previstas em 30 dias"),
 
+    # --- prazo certo: janela fixa de 90 dias, não muda com o filtro de mês
+    ("fPrazo", "No prazo em 90 dias", "DIVIDE(SUM(fPrazo[viagens]) - SUM(fPrazo[atrasos]), SUM(fPrazo[viagens]))", "0.0%",
+     "Viagens no prazo nos 90 dias antes da última carga"),
+    ("fPrazo", "No prazo se resolver", "DIVIDE(SUM(fPrazo[no_prazo_se_resolver]), SUM(fPrazo[viagens]))", "0.0%",
+     "Viagens no prazo se só a etapa com mais atrasos voltasse ao normal"),
+    ("fPrazo", "Atrasos em 90 dias", "SUM(fPrazo[atrasos])", "#,0", "Viagens atrasadas na janela de 90 dias"),
+    ("fEtapa", "Atrasos na etapa", "SUM(fEtapa[atrasos])", "#,0", "Viagens atrasadas em que a etapa pesou mais"),
+    ("fPrazo", "Prazo hoje (min)", "SUM(fPrazo[prazo_hoje_min])", "0", "TT oficial da rota"),
+    ("fPrazo", "Prazo sugerido (min)", "SUM(fPrazo[prazo_sugerido_min])", "0",
+     "Prazo que cobre 90% das viagens; só aparece quando o prazo é parte do problema"),
+    ("fPrazo", "Rotas com problema", 'CALCULATE(COUNTROWS(fPrazo), fPrazo[Resposta] <> "Dentro do esperado") + 0', "0",
+     "Rotas abaixo de 90% na janela de 90 dias"),
+    ("fPrazo", "Respostas firmes", 'CALCULATE(COUNTROWS(fPrazo), fPrazo[Firmeza] = "Firme") + 0', "0",
+     "Rotas em que a diferença passa da variação normal do acaso"),
+    ("fPrazo", "Rotas com prazo a rever", "CALCULATE(COUNTROWS(fPrazo), fPrazo[prazo_sugerido_min] > 0) + 0", "0",
+     "Rotas em que o prazo é a primeira ou a segunda etapa do problema"),
+    ("fPrazo", "Resposta da rota", "SELECTEDVALUE(fPrazo[Resposta])", "", "Etapa que mais pesa nos atrasos da rota"),
+    ("fPrazo", "Cor da resposta",
+     'VAR g = [No prazo em 90 dias] RETURN IF(g >= 0.9, "#066BC8", IF(g >= 0.88, "#8A5300", "#CD3011"))', "",
+     "Azul na meta, amarelo escuro de 88% a 90%, laranja escuro abaixo de 88%"),
+
     # --- leituras automáticas: mudam com o filtro e com a carga
     ("fViagem", "Leitura da malha",
      '"A malha fez " & FORMAT([GROSS], "0.0%", "pt-BR") & " de GROSS em " & FORMAT([Viagens], "#,0", "pt-BR") & " viagens. Rotas críticas: " '
@@ -129,6 +150,11 @@ MEDIDAS = [
      '& ". Mais paradas não previstas: " & CONCATENATEX(TOPN(1, VALUES(dTransportadora[Transportadora]), '
      '[Paradas não previstas por mil viagens]), dTransportadora[Transportadora] & " (" '
      '& FORMAT([Paradas não previstas por mil viagens], "0.0", "pt-BR") & " por mil viagens)") & "."', "", "Frase de resumo"),
+    ("fPrazo", "Leitura do prazo certo",
+     'VAR fim = MAX(fPrazo[ultimo_dia]) VAR ruins = FILTER(VALUES(dRota[Rota]), NOT ISBLANK([No prazo em 90 dias]) && [No prazo em 90 dias] < 0.9) '
+     'RETURN "90 dias até " & FORMAT(fim, "dd/mm/yyyy") & ". " & IF(COUNTROWS(ruins) > 0, "O que olhar primeiro: " '
+     '& CONCATENATEX(ruins, dRota[Rota] & " (" & LOWER([Resposta da rota]) & ")", "; ", [No prazo em 90 dias], ASC) & ".", '
+     '"Nenhuma rota abaixo de 90%.")', "", "Frase de resumo"),
     ("fParada", "Leitura dos alertas",
      '"Paradas de mais de 30 minutos em " & FORMAT([Último dia carregado], "dd/mm/yyyy") & ": " & [Alertas no dia] '
      '& ", somando " & FORMAT([Horas paradas no dia], "0.0", "pt-BR") & " horas. '

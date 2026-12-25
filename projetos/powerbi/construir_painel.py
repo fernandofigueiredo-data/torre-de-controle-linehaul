@@ -26,10 +26,11 @@ TEMA = PASTA / "tema-torre-linehaul.json"
 HOST, BANCO = "SEU-HOST.neon.tech", "neondb"
 
 TABELAS = {"dCalendario": "calendario", "dRota": "rota", "dTransportadora": "transportadora",
-           "fViagem": "viagem", "fParada": "parada"}
+           "fViagem": "viagem", "fParada": "parada", "fPrazo": "prazo", "fEtapa": "etapa"}
 RELACOES = [("fViagem", "Data", "dCalendario", "Data"), ("fViagem", "rota_id", "dRota", "rota_id"),
             ("fViagem", "transportadora_id", "dTransportadora", "transportadora_id"),
-            ("fParada", "Viagem", "fViagem", "Viagem")]
+            ("fParada", "Viagem", "fViagem", "Viagem"),
+            ("fPrazo", "rota_id", "dRota", "rota_id"), ("fEtapa", "rota_id", "dRota", "rota_id")]
 PARCELAS = ["1. Saída atrasada", "2. Paradas na via", "3. Além do TT", "4. Fila no hub"]
 
 # tipo do PostgreSQL (oid) -> tipo do modelo
@@ -98,9 +99,9 @@ def lit(v):
     return {"expr": {"Literal": {"Value": texto}}}
 
 
-def cor_por_medida(medida):
+def cor_por_medida(medida, tabela="fViagem"):
     return {"solid": {"color": {"expr": {"Measure": {
-        "Expression": {"SourceRef": {"Entity": "fViagem"}}, "Property": medida}}}}}
+        "Expression": {"SourceRef": {"Entity": tabela}}, "Property": medida}}}}}
 
 
 def cor(hexa):
@@ -293,6 +294,24 @@ def paginas():
                 c("fViagem", "Placa"), TRANSP, m("Quebras 30 dias")], "Quebras 30 dias",
                 "Placas com parada não prevista, últimos 30 dias", SEM_TOTAL),
             leitura("l5", "Leitura dos alertas"),
+        ],
+        "6. Prazo Certo": [
+            titulo("t6", "Onde está o problema: prazo, saída, estrada ou doca?",
+                   "Janela fixa: 90 dias até a última carga. Provisória: a diferença cabe na variação normal do acaso.", 1232),
+            *cartoes("6", ["Rotas com problema", "Rotas com prazo a rever", "Respostas firmes", "Atrasos em 90 dias"]),
+            tabela("respostas", 24, 200, 848, 416, [
+                ROTA, m("No prazo em 90 dias"), c("fPrazo", "Resposta"), c("fPrazo", "Firmeza"),
+                m("No prazo se resolver"), m("Prazo hoje (min)"), m("Prazo sugerido (min)")], "No prazo em 90 dias",
+                "Resposta por rota, da pior para a melhor", {
+                    "values": [{"properties": {"fontColor": cor_por_medida("Cor da resposta", "fPrazo")},
+                                "selector": {**CADA_PONTO, "metadata": "fPrazo.Resposta"}}],
+                    "grid": [{"properties": {"rowPadding": lit(2)}}], **SEM_TOTAL}, "asc"),
+            vis("barChart", "etapas_rota", 888, 200, 368, 416, {"roles": {
+                "Category": [ROTA], "Series": [c("fEtapa", "Etapa")], "Y": [m("Atrasos na etapa")]},
+                "sort": {"by": "Atrasos na etapa", "direction": "desc"}},
+                "Viagens atrasadas por etapa", {**NOMES, "labels": [{"properties": {"show": lit(True)}}],
+                                                "valueAxis": [{"properties": {"show": lit(False)}}]}),
+            leitura("l6", "Leitura do prazo certo"),
         ],
     }
 
