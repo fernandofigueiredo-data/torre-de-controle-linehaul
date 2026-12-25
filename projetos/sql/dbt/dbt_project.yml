@@ -14,6 +14,8 @@ vars:
   dist_fora_rota_m: 500    # parada a mais de 500 m do rotograma = fora da rota
   parada_min_minutos: 10   # paradas menores são ignoradas (semáforo, pedágio)
   parado_m: 150            # andou menos que isto entre dois sinais de GPS = parado
+  tipico_dias: 90          # tempo típico da rota: mediana dos dias anteriores, até este limite
+  tipico_min_viagens: 10   # com menos viagens que isto, a referência é o TT oficial
   tolerancia_saida_min: 10 # saída até 10 min após o planejado conta como no horário
 
 models:

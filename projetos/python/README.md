@@ -15,7 +15,7 @@ Gera um ano de viagens de caminhão entre Cravinhos/SP e 14 hubs, sobre estradas
 
 - 14.988 viagens em 2025 (cerca de 41 por dia) e 395 mil sinais de GPS.
 - GROSS do ano: 90,5%.
-- 23 testes automáticos: cenário sem ação igual ao original, ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, GPS sobre a rota, plano de ação certo para cada causa.
+- 25 testes automáticos: cenário sem ação igual ao original, ordem dos horários, soma das causas igual ao atraso, doca nunca com mais caminhões que vagas, placa nunca em duas viagens ao mesmo tempo, GPS sobre a rota, plano de ação certo para cada causa.
 
 ![Mapa da malha](../../saidas/figuras/04_mapa_malha.png)
 
@@ -67,6 +67,8 @@ O notebook [`limpeza_acidentes.ipynb`](notebooks/limpeza_acidentes.ipynb) limpa 
 | Retenção fiscal | Uberaba e Uberlândia (MG) | parada perto da divisa SP-MG em cerca de 15% das viagens |
 | Fila de descarga | hub Ribeirão Preto Sul (1 doca) | caminhão esperando no hub |
 | Quebra de veículo | Via Paulista Cargas (LH-D), 3 placas | paradas longas concentradas em poucas placas |
+
+Uma placa só sai de novo depois de descarregar e voltar ao CD. A volta não é simulada: supõe-se que dure o tempo base da rota.
 
 Chuva forte, fluxo de caminhões e datas de campanha (de 1.1 a 12.12 e Black Friday) também mudam o tempo e o volume.
 

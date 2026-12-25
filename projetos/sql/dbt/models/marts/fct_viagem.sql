@@ -42,12 +42,25 @@ com_movimento as (
     from base
 ),
 tipico as (
-    -- tempo em movimento típico da rota (mediana), referência para separar trânsito lento de TT mal calibrado
-    select rota_id, percentile_cont(0.5) within group (order by movimento_min) as movimento_tipico_min
-    from com_movimento group by rota_id
+    -- tempo em movimento típico da rota (mediana), referência para separar trânsito lento de TT mal calibrado.
+    -- Usa só dias anteriores ao da viagem: carregar um dia novo não muda a causa de viagens antigas.
+    select d.rota_id, d.data_operacao,
+           percentile_cont(0.5) within group (order by h.movimento_min) as movimento_tipico_min
+    from (select distinct rota_id, data_operacao from com_movimento) d
+    join com_movimento h
+      on h.rota_id = d.rota_id
+     and h.data_operacao < d.data_operacao
+     and h.data_operacao >= d.data_operacao - {{ var('tipico_dias') }}
+    group by d.rota_id, d.data_operacao
+    having count(h.movimento_min) >= {{ var('tipico_min_viagens') }}
 ),
 calc as (
-    select m.*, t.movimento_tipico_min from com_movimento m join tipico t using (rota_id)
+    -- rota ainda sem histórico: a referência é o próprio TT oficial
+    select m.*,
+           coalesce(t.movimento_tipico_min, m.tt_oficial_min) as movimento_tipico_min,
+           t.movimento_tipico_min is null                     as tipico_sem_historico
+    from com_movimento m
+    left join tipico t using (rota_id, data_operacao)
 )
 select
     viagem_id, data_operacao, onda, rota_id, hub_id, transportadora_id, placa,
@@ -65,6 +78,7 @@ select
     round(movimento_min::numeric, 1)           as movimento_min,
     round((movimento_min - tt_oficial_min)::numeric, 1) as excesso_movimento_min,
     round(movimento_tipico_min::numeric, 1)    as movimento_tipico_rota_min,
+    tipico_sem_historico,
     round(fila_min::numeric, 1)                as fila_min,
     parada_fiscal_min, parada_incidente_min, parada_fora_rota_min, parada_nao_prevista_min, paradas_longas,
     km_gps > km_rotograma * 1.05               as km_acima_rotograma,

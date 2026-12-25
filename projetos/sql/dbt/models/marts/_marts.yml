@@ -61,6 +61,11 @@ models:
         tests:
           - not_null:
               config: {severity: warn}
+      - name: movimento_tipico_rota_min
+        description: >
+          Mediana do tempo em movimento da rota nos 90 dias anteriores à viagem, sem usar viagens do dia nem
+          posteriores. Com menos de 10 viagens de histórico, é o TT oficial (ver tipico_sem_historico).
+        tests: [not_null]
       - name: causa_provavel
         description: Maior parcela do atraso. Primeira leitura; a análise de causa raiz é da semana 4.
         tests:

@@ -15,7 +15,7 @@
 
 | Conferência contra o gabarito (jan a out, 11.324 viagens) | Resultado |
 |---|---|
-| Causa provável igual à injetada | 96,8% dos 1.033 atrasos |
+| Causa provável igual à injetada | 96,1% dos 1.033 atrasos |
 | Erro médio da chegada pelo GPS | 0,9 minuto |
 | Paradas achadas: fiscal / fora da rota / não prevista | 177 de 178 / 197 de 198 / 113 de 113 |
 | Paradas em acidente achadas | 161 de 164 |
@@ -26,6 +26,7 @@
 - **Chegada:** primeiro sinal a menos de 500 m do hub, ajustado com o sinal anterior. Se o GPS caiu na chegada, a hora é projetada pela última velocidade.
 - **Parada:** sinais seguidos que andaram menos de 150 m, por 10 minutos ou mais. O lugar define o tipo: posto fiscal, acidente registrado, fora da rota (mais de 500 m) ou não prevista.
 - **Parcelas do atraso:** saída atrasada + paradas + movimento além do TT + fila no hub.
+- **Tempo típico da rota:** mediana do tempo em movimento nos 90 dias anteriores, sem o próprio dia. Com menos de 10 viagens de histórico, a referência é o TT oficial (`tipico_sem_historico`).
 - **NET:** a viagem conta como no prazo se o atraso for menor que o tempo parado em acidente registrado.
 
 Esses limites foram testados contra o gabarito: veja [E se os limites fossem outros?](../../README.md#e-se-os-limites-fossem-outros)
@@ -49,7 +50,7 @@ Esses limites foram testados contra o gabarito: veja [E se os limites fossem out
 | [`analises/04_scorecard_3pl.sql`](analises/04_scorecard_3pl.sql) | saída, desvio e paradas por transportadora |
 | [`analises/05_custo_horas_paradas.sql`](analises/05_custo_horas_paradas.sql) | horas paradas e custo estimado por rota |
 | `dbt/models/` | staging, intermediate e marts |
-| `dbt/tests/` | regras de negócio: parcelas somam o atraso, NET nunca abaixo do GROSS, nenhum dia faltando |
+| `dbt/tests/` | regras de negócio: parcelas somam o atraso, NET nunca abaixo do GROSS, tempo típico só com o passado, nenhum dia faltando |
 | `dbt/macros/` · `dbt/seeds/` | distância em SQL puro e postos fiscais |
 
 ## Como executar
@@ -82,7 +83,7 @@ A carga apaga e regrava o dia, então rodar duas vezes não duplica.
 ![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white)
 
 - PostgreSQL no Neon, sem extensões
-- dbt com 22 modelos, 32 testes e 1 seed
+- dbt com 22 modelos, 34 testes e 1 seed
 - Funções de janela, CTEs, percentis e detecção de sequências
 
 ## Fonte dos dados
