@@ -8,11 +8,11 @@
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/fernandofigueiredoalves)
 [![Apresentação](https://img.shields.io/badge/apresentação-PDF-EE4D2D?style=flat)](docs/apresentacao/torre-de-controle-linehaul.pdf)
 
-> De 14 rotas de caminhão, quatro não cumprem a meta de 90% de viagens no prazo. Este projeto mostra quais são, por que atrasam e o que corrigir primeiro: 11.244 viagens modeladas em dbt no PostgreSQL, num painel Power BI de cinco páginas e numa apresentação de 9 slides.
+> De 14 rotas de caminhão, quatro não cumprem a meta de 90% de viagens no prazo. Este projeto mostra quais são, por que atrasam e o que corrigir primeiro: 11.244 viagens modeladas em dbt no PostgreSQL, num painel Power BI de seis páginas e numa apresentação de 9 slides.
 
 **As viagens são simuladas. Estradas, acidentes, chuva e tráfego são dados públicos reais.** Não há vínculo com a Shopee nem com qualquer transportadora.
 
-**English summary.** A digital twin of a middle-mile trucking network (one distribution center, 14 hubs in Brazil). Trips are simulated on top of real roads, accidents, rainfall and truck traffic; dbt models on PostgreSQL then rebuild arrivals, stops and delay causes from GPS pings alone. Four of 14 routes miss the 90% on-time target. Adding 10 minutes to the promised transit time would bring two of them back above target; the other two need action on tax inspections and dock queues. Because the delay causes were injected on purpose, the diagnosis can be scored: it matches the true cause in 96.8% of late trips.
+**English summary.** A digital twin of a middle-mile trucking network (one distribution center, 14 hubs in Brazil). Trips are simulated on top of real roads, accidents, rainfall and truck traffic; dbt models on PostgreSQL then rebuild arrivals, stops and delay causes from GPS pings alone. Four of 14 routes miss the 90% on-time target. Adding 10 minutes to the promised transit time would bring two of them back above target; the other two need action on tax inspections and dock queues. Because the delay causes were injected on purpose, the diagnosis can be scored: it matches the true cause in 96.1% of late trips, in this simulated setting with a GPS ping every 5 minutes.
 
 ---
 
@@ -29,12 +29,25 @@ Janeiro a setembro de 2025. GROSS é a parcela de viagens que começaram a desca
 | Pergunta | Resposta | Onde |
 |---|---|---|
 | **Quais rotas estão abaixo da meta de 90%?** | Franca (83,4%), Uberaba (85,3%), Araraquara (87,7%) e Ribeirão Preto Sul (88,2%). A malha faz 90,9% e esconde as quatro. | [consulta](projetos/sql/analises/01_gross_por_rota.sql) · painel, páginas 1 e 2 |
-| **Por que elas atrasam?** | Não é um problema só. Ribeirão Preto Sul: 74% dos atrasos são fila no hub. Uberaba: 65% são retenção fiscal. Araraquara: 53% são trânsito ou prazo curto. Franca divide entre prazo curto (34%) e desvio de rota (31%). | [consulta](projetos/sql/analises/02_causa_por_rota.sql) · painel, página 3 |
+| **Por que elas atrasam?** | Não é um problema só. Ribeirão Preto Sul: 74% dos atrasos são fila no hub. Uberaba: 65% são retenção fiscal. Araraquara: 54% são trânsito ou prazo curto. Franca divide entre prazo curto (35%) e desvio de rota (31%). | [consulta](projetos/sql/analises/02_causa_por_rota.sql) · painel, página 3 |
 | **O tempo prometido (TT) é realista?** | Cabe na viagem típica, mas com pouca folga em Franca e Araraquara: 22 minutos. Com 10 a mais, elas iriam a 91,8% e 96,7%. Uberaba ficaria em 89,8%. | [consulta](projetos/sql/analises/03_folga_do_tt.sql) · painel, página 3 |
 | **Qual transportadora precisa de plano de ação?** | Expresso Planalto: só 74,6% das viagens saem no horário, contra 87% a 89% das outras. A Via Paulista se destaca em paradas não previstas e a TransCerrado em desvio de rota. | [consulta](projetos/sql/analises/04_scorecard_3pl.sql) · painel, página 4 |
 | **O que é culpa de evento externo?** | Pouco: descontar acidente na via sobe o resultado de 90,9% para 91,7%. | painel, página 1 |
 
+**Cuidado ao comparar transportadoras.** Em 12 das 14 rotas só uma transportadora opera, então o resultado dela se mistura com o da rota. A comparação justa só existe em duas:
+
+| Rota | Transportadora | Viagens | Saída no horário | GROSS |
+|---|---|---|---|---|
+| Ribeirão Preto Norte | Expresso Planalto | 640 | 73,4% | 86,9% |
+| | Rota Norte Log | 1.290 | 90,2% | 96,8% |
+| Ribeirão Preto Sul | Via Paulista Cargas | 710 | 87,0% | 85,2% |
+| | Rota Norte Log | 685 | 88,2% | 91,2% |
+
+O atraso de saída da Expresso Planalto se confirma na mesma rota. Já o desvio da TransCerrado não tem comparação: ela é a única em todas as rotas que faz.
+
 ![Viagens no prazo por rota: quatro abaixo da meta de 90%](docs/apresentacao/img/q1-meta.png)
+
+> **Slides e gráficos ainda são da versão anterior.** O painel já está atualizado. A correção do tempo típico mudou a causa de 11 dos 1.163 atrasos até outubro. Por isso eles diferem em até 2 pontos nas causas de algumas rotas (5 a 6 pontos em Bebedouro e Uberlândia, que têm poucos atrasos), nas placas e no acerto do diagnóstico. Prazos, metas e custos não mudaram.
 
 ## Recomendações
 
@@ -46,6 +59,38 @@ Janeiro a setembro de 2025. GROSS é a parcela de viagens que começaram a desca
 As ações foram testadas no simulador, na seção a seguir. Nenhuma foi aplicada numa operação real.
 
 ![Viagens no prazo hoje e com TT 10 minutos maior](docs/apresentacao/img/q3-tempo-prometido.png)
+
+## Prazo Certo: onde está o problema de cada rota?
+
+Para cada rota, uma resposta: **prazo, saída, estrada, doca** ou "dentro do esperado". Cada atraso é dividido entre as quatro etapas, e a etapa com mais atrasos dá a resposta. A conta usa os 90 dias antes da última carga (julho a setembro de 2025).
+
+| Rota | No prazo | Resposta | Firmeza | Se só isso for resolvido |
+|---|---|---|---|---|
+| Franca | 82,1% | estrada e prazo | provisória | 87,7% resolvendo só a estrada |
+| Uberaba | 85,8% | estrada | firme | 98,4% |
+| Araraquara | 87,8% | prazo: de 115 para 120 min | firme | 94,9% |
+| Jardinópolis | 89,1% | saída | provisória | 97,8% |
+| Barretos | 89,2% | estrada | provisória | 96,2% |
+| Outras nove | 91,0% a 96,8% | dentro do esperado | 6 firmes, 3 provisórias | |
+
+- **Franca precisa das duas coisas.** Mesmo sem nenhuma parada na estrada, ela ficaria abaixo da meta. O prazo que cobre a operação de hoje é 140 minutos, não 130.
+- **Prazo maior só é sugerido quando o prazo é parte do problema.** Em Uberaba, 15 minutos a mais também levariam à meta, mas esconderiam as paradas.
+- **Ribeirão Preto Sul está no período geral abaixo da meta, mas aqui não.** Nos últimos 90 dias ela fez 91,3%, sem ação nenhuma. A resposta é provisória e a doca segue como a etapa com mais atrasos.
+- **"Provisória"** quer dizer que a diferença cabe na variação normal do acaso. A resposta existe, mas pode mudar no mês seguinte.
+
+**Ele acerta?** Defini a regra olhando só janeiro a junho e conferi em julho a setembro:
+
+| Conferência | Resultado |
+|---|---|
+| Etapa com mais atrasos igual à do gabarito | 14 de 14 rotas |
+| Atrasos colocados na etapa certa | 307 de 330 (93%) |
+| Prazo calculado para cobrir 90% das viagens cobriu de 85% a 95% | 11 de 14 rotas |
+
+As três fora da faixa: Bebedouro (81,9%), Araraquara (95,1%) e Ribeirão Preto Sul (95,5%). Só Bebedouro ficou aquém. Não mudei a regra depois de ver esse resultado. Como no diagnóstico por viagem, o acerto vale no simulador e é um teto: quem escreveu a regra conhecia os defeitos injetados.
+
+[Ver consulta](projetos/sql/analises/06_prazo_certo.sql) · [respostas](saidas/prazo_certo/respostas.csv) · [conferência](saidas/prazo_certo/conferencia.csv) · painel, página 6
+
+![Página Prazo Certo: resposta de cada rota, prazo sugerido e atrasos por etapa](projetos/powerbi/capturas/6-prazo-certo.png)
 
 ## Antes e depois das ações
 
@@ -92,12 +137,23 @@ A vantagem de um gêmeo digital é poder corrigir a própria prova. Comparando a
 
 | Conferência | Resultado |
 |---|---|
-| Causa provável igual à causa injetada | 96,8% dos 1.033 atrasos |
+| Causa provável igual à causa injetada | 96,1% dos 1.033 atrasos |
 | Erro médio da hora de chegada estimada pelo GPS | 0,9 minuto |
 | Paradas por retenção fiscal encontradas | 177 de 178 |
-| Painel contra SQL | 132 de 132 valores iguais |
+| Painel contra SQL | 220 de 220 valores iguais |
 
-Essa taxa mede o método **neste ambiente simulado**. Numa operação real, com sinal falho e causas misturadas, ela seria menor.
+**Leia essa taxa como um teto.** Ela mede o método neste ambiente simulado, e a análise procura quase as mesmas causas que o simulador injeta. Piorei só o GPS e refiz a conta (janeiro a março, 365 atrasos):
+
+| Sinal de GPS | Acerto da causa |
+|---|---|
+| A cada 5 minutos, como no projeto | 95,3% |
+| A cada 5 minutos, com 20% dos sinais perdidos | 90,4% |
+| A cada 15 minutos | 77,5% |
+| A cada 30 minutos | 69,9% |
+
+Numa operação real ainda haveria causas que o modelo não conhece. Com 15 ou 30 minutos, um dos testes do dbt também falha, o que avisa que o sinal não basta.
+
+**O tempo típico de cada rota usa só o passado:** a mediana dos 90 dias anteriores. Antes, usava o período inteiro, inclusive viagens futuras, e o acerto era 96,8%. A nova conta é mais honesta e não muda a causa de viagens antigas quando entra um dia novo.
 
 ### E se os limites fossem outros?
 
@@ -105,13 +161,13 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 
 | Limite | Valor | Acerto da causa | Paradas achadas | Paradas curtas contadas a mais |
 |---|---|---|---|---|
-| **Usado no projeto** | 150 m, 10 min e 500 m | **96,9%** | **633** | **24** |
-| Distância para contar como parado | 50 m | 96,6% | 633 | 22 |
-| | 300 m | 96,9% | 633 | 28 |
-| Duração mínima da parada | 15 min | 96,8% | 602 | 0 |
-| | 20 min | 95,4% | 530 | 0 |
-| Distância para contar como desvio | 250 m ou 1 km | 96,9% | 633 | 24 |
-| | 2 km | 91,8% | 524 | 24 |
+| **Usado no projeto** | 150 m, 10 min e 500 m | **96,3%** | **633** | **24** |
+| Distância para contar como parado | 50 m | 96,1% | 633 | 22 |
+| | 300 m | 96,5% | 633 | 28 |
+| Duração mínima da parada | 15 min | 96,3% | 602 | 0 |
+| | 20 min | 95,1% | 530 | 0 |
+| Distância para contar como desvio | 250 m ou 1 km | 96,3% | 633 | 24 |
+| | 2 km | 91,3% | 524 | 24 |
 
 - **O diagnóstico não depende do número exato.** Só um limite de desvio de 2 km derruba o acerto.
 - **Nenhuma parada foi inventada.** As 24 contadas a mais existiram, mas duraram entre 5 e 10 minutos. Com sinal a cada 5 minutos, a análise arredonda para 10.
@@ -140,7 +196,7 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 
 ### 🗄️ Modelo de dados em SQL
 **Ferramentas:** PostgreSQL (Neon), dbt, GitHub Actions  
-**Dados:** 22 modelos e 32 testes, do dado bruto às tabelas do painel  
+**Dados:** 24 modelos e 45 testes, do dado bruto às tabelas do painel  
 **Resultado principal:** chegada, paradas e causa de cada atraso reconstruídas só com horários e GPS  
 📁 [Ver projeto](projetos/sql/)
 
@@ -149,7 +205,7 @@ Três limites definem o que é parada e desvio. Troquei um de cada vez e conferi
 ### 📈 Painel Power BI
 **Ferramentas:** Power BI, DAX, pbix-mcp (painel gerado por código)  
 **Dados:** as tabelas finais do dbt, 11.244 viagens e 660 paradas  
-**Resultado principal:** cinco páginas, uma por pergunta, com 42 medidas e uma frase de leitura que muda com o filtro  
+**Resultado principal:** seis páginas, uma por pergunta, com 54 medidas e uma frase de leitura que muda com o filtro  
 📁 [Ver projeto](projetos/powerbi/)
 
 ![Página Visão da malha: GROSS de 90,9%, com três rotas críticas e uma ofensora](projetos/powerbi/capturas/1-visao-da-malha.png)

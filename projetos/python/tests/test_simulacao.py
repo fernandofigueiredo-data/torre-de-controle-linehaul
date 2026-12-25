@@ -16,6 +16,11 @@ def v():
     return pd.read_parquet(S / "viagens.parquet").merge(pd.read_parquet(S / "gabarito.parquet"), on="viagem_id")
 
 
+def _tempo_base():
+    rotas = pd.read_parquet(config.REFERENCIA / "rotas_osrm.parquet").query("variante == 'principal'")
+    return rotas.set_index("rota_id")["min_osrm"] * config.carregar()["fator_caminhao"]
+
+
 @pytest.fixture(scope="module")
 def tel():
     return pd.read_parquet(S / "telemetria.parquet")
@@ -74,3 +79,14 @@ def test_pings_seguem_o_rotograma(v, tel):
         linha = geo.Polilinha(json.loads(rotas.loc[rota_id, "geometria"]))
         dist, _ = linha.projetar(g["lat"].to_numpy(), g["lon"].to_numpy())
         assert np.quantile(dist, 0.99) < 100, rota_id
+
+
+def test_placa_so_sai_de_novo_depois_de_voltar_ao_cd(v):
+    volta = pd.to_timedelta(v["rota_id"].map(_tempo_base()), unit="min")
+    s = v.assign(livre=v["fim_descarga"] + volta).sort_values(["saida_real", "viagem_id"])
+    anterior = s.groupby("placa")["livre"].shift()
+    assert not (anterior > s["saida_real"] + pd.Timedelta(minutes=1)).any()  # horários arredondados ao minuto
+
+
+def test_placa_pertence_a_uma_transportadora(v):
+    assert (v.groupby("placa")["transportadora_id"].nunique() == 1).all()

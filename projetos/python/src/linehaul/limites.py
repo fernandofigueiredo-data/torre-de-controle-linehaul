@@ -12,6 +12,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 
 import pandas as pd
 import psycopg
@@ -76,34 +77,41 @@ def saida_no_horario(url: str) -> pd.DataFrame:
                               group by 1 order by ate_10_min""")
 
 
-def main():
+@contextmanager
+def banco_temporario(ate: str = ATE):
+    """PostgreSQL local já carregado e com o dbt rodado. Devolve a URL e o ambiente; apaga tudo ao sair."""
     import pgserver
 
-    destino = config.RAIZ / "saidas" / "limites"
-    destino.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="linehaul-") as pasta:
         banco = pgserver.get_server(pasta, cleanup_mode="stop")
         try:
             url = banco.get_uri()
             env = dict(os.environ, DB_URL=url)
             _rodar(env, "linehaul.carga", "referencia")
-            _rodar(env, "linehaul.carga", "dias", "--ate", ATE)
+            _rodar(env, "linehaul.carga", "dias", "--ate", ate)
             _rodar(env, "linehaul.rodar_dbt", "build")
-            base = medir(url)
-            saida = saida_no_horario(url)
-            linhas = []
-            for limite, valores in TESTES.items():
-                for valor in valores:
-                    if valor == PADRAO[limite]:
-                        resultado = base
-                    else:
-                        _rodar(env, "linehaul.rodar_dbt", "run", "--select", "int_telemetria_ping+",
-                               "--vars", json.dumps({limite: valor}))
-                        resultado = medir(url)
-                    linhas.append({"limite": limite, "valor": valor, "usado": valor == PADRAO[limite], **resultado})
-                    print(linhas[-1], flush=True)
+            yield url, env
         finally:
             banco.cleanup()
+
+
+def main():
+    destino = config.RAIZ / "saidas" / "limites"
+    destino.mkdir(parents=True, exist_ok=True)
+    with banco_temporario() as (url, env):
+        base = medir(url)
+        saida = saida_no_horario(url)
+        linhas = []
+        for limite, valores in TESTES.items():
+            for valor in valores:
+                if valor == PADRAO[limite]:
+                    resultado = base
+                else:
+                    _rodar(env, "linehaul.rodar_dbt", "run", "--select", "int_telemetria_ping+",
+                           "--vars", json.dumps({limite: valor}))
+                    resultado = medir(url)
+                linhas.append({"limite": limite, "valor": valor, "usado": valor == PADRAO[limite], **resultado})
+                print(linhas[-1], flush=True)
     pd.DataFrame(linhas).to_csv(destino / "causas_e_paradas.csv", index=False)
     saida.to_csv(destino / "saida_no_horario.csv", index=False)
     print(saida.to_string(index=False))

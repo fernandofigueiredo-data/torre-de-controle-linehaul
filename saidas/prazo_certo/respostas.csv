@@ -1,0 +1,15 @@
+rota,resposta,firmeza,viagens,atrasos,gross_pct,maior_etapa,gross_se_resolver_pct,prazo_hoje_min,prazo_sugerido_min,prazo_operacao_atual_min,prazo_viagem_normal_min
+Franca,estrada e prazo,provisória,374,67,82.1,estrada,87.7,130,140.0,140,130
+Uberaba,estrada,firme,190,27,85.8,estrada,98.4,225,,240,220
+Araraquara,prazo,firme,376,46,87.8,prazo,94.9,115,120.0,120,115
+Jardinópolis,saida,provisória,92,10,89.1,saida,97.8,75,,80,70
+Barretos,estrada,provisória,185,20,89.2,estrada,96.2,180,,185,175
+Sertãozinho,dentro_do_esperado,provisória,188,17,91.0,saida,98.9,90,,85,75
+Ribeirão Preto Sul,dentro_do_esperado,provisória,458,40,91.3,doca,98.3,60,,60,45
+Mococa,dentro_do_esperado,provisória,95,7,92.6,saida,98.9,165,,155,140
+São Carlos,dentro_do_esperado,firme,369,23,93.8,estrada,97.3,135,,135,130
+Ribeirão Preto Norte,dentro_do_esperado,firme,640,38,94.1,saida,98.9,60,,60,55
+Jaboticabal,dentro_do_esperado,firme,186,8,95.7,estrada,97.3,120,,115,110
+Uberlândia,dentro_do_esperado,firme,187,8,95.7,estrada,98.9,360,,350,335
+Bebedouro,dentro_do_esperado,firme,189,8,95.8,estrada,98.4,150,,145,135
+Batatais,dentro_do_esperado,firme,190,6,96.8,estrada,100.0,105,,95,90

@@ -1,0 +1,15 @@
+rota,viagens,atrasos,etapa_analise,etapa_gabarito,atrasos_na_etapa_certa,prazo_calculado_min,cobertura_pct
+Araraquara,384,47,prazo,prazo,42,120,95.1
+Barretos,189,20,estrada,estrada,18,180,89.4
+Batatais,194,6,estrada,estrada,6,95,91.2
+Bebedouro,193,8,estrada,estrada,5,135,81.9
+Franca,382,70,estrada,estrada,63,135,88.0
+Jaboticabal,190,8,estrada,estrada,8,115,92.6
+Jardinópolis,94,10,saida,saida,10,75,89.4
+Mococa,97,8,saida,saida,8,150,88.7
+Ribeirão Preto Norte,654,38,saida,saida,36,60,94.2
+Ribeirão Preto Sul,468,40,doca,doca,40,65,95.5
+Sertãozinho,192,17,saida,saida,17,85,90.6
+São Carlos,377,23,estrada,estrada,22,135,93.9
+Uberaba,194,27,estrada,estrada,25,235,89.2
+Uberlândia,191,8,estrada,estrada,7,345,87.4

@@ -286,7 +286,29 @@ class Gerador:
         v["no_prazo"] = v["atraso_min"] <= 0
         contrib = v[CAUSAS].clip(lower=0)
         v["causa_principal"] = np.where(v["no_prazo"], "no_prazo", contrib.idxmax(axis=1))
+        v["placa"] = self._alocar_placas(v)
         return v
+
+    def _alocar_placas(self, v: pd.DataFrame) -> pd.Series:
+        """Troca a placa sorteada quando ela ainda está em outra viagem ou voltando ao CD.
+
+        A volta dura o tempo base da rota (hipótese). Os horários não mudam: só a placa. A troca prefere um
+        veículo do mesmo tipo (antigo ou não), porque a chance de quebra da viagem já foi sorteada por ele.
+        """
+        livre = {p: -np.inf for frota in self.frota.values() for p in frota}
+        placas = {}
+        for x in v.sort_values(["t_saida_real", "viagem_id"]).itertuples():
+            placa = x.placa
+            if livre[placa] > x.t_saida_real:
+                antiga = placa in self.placas_velhas
+                livres = [p for p in self.frota[x.transportadora_id] if livre[p] <= x.t_saida_real]
+                if not livres:
+                    raise ValueError(f"{x.transportadora_id} sem veículo livre para a viagem {x.viagem_id}")
+                placa = min(livres, key=lambda p: ((p in self.placas_velhas) != antiga, livre[p]))
+            volta = self.rota[x.hub_id]["tt_base"]
+            livre[placa] = x.t_inicio_descarga + x.descarga_min + volta
+            placas[x.Index] = placa
+        return pd.Series(placas)
 
     def gerar(self):
         plano = self.planejar()
